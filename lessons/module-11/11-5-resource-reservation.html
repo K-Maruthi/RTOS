@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero - 11.5: Resource Reservation & Bandwidth Servers</title>
+  <meta name="description" content="Analysis without enforcement is a promise. The Constant Bandwidth Server turns it into a contract.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../../index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../../index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="../../scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="../../interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="../../module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="../../memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="../../multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="../../index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="../../index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="../../index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-label-sm">
+            <a href="../../index.html" class="text-light-primary hover:underline">Curriculum</a>
+            <span class="text-light-outline-variant">/</span>
+            <a href="../../index.html#curriculum" class="text-light-primary hover:underline">Module 11 · Advanced Topics (The Graduate Track)</a>
+            <span class="text-light-outline-variant">/</span>
+            <span class="text-light-on-surface-variant">Lesson 11.5</span>
+          </div>
+          <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">Resource Reservation & Bandwidth Servers</h1>
+              <p class="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">Analysis without enforcement is a promise. The Constant Bandwidth Server turns it into a contract.</p>
+            </div>
+            <span class="self-start rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary md:self-auto">15 min · Lesson 05 / 8</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[1200px] mx-auto px-page-margin py-section grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+<aside class="lg:col-span-3">
+    <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-20">
+      <div class="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+        <h2 class="font-title text-title-md font-bold text-light-on-surface">Objectives</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Explain temporal isolation and why utilization caps need enforcement</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Apply the Constant Bandwidth Server rules</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Sketch budget enforcement on top of FreeRTOS</span>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Module 11 lessons" class="flex flex-col gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-sm">
+        <span class="px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-on-surface-variant">Module 11 · 8 lessons</span>
+    <a href="11-1-lock-free-wait-free.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.1</span>
+      <span>Lock-Free & Wait-Free Programming</span>
+    </a>
+    <a href="11-2-multicore-smp.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.2</span>
+      <span>Multicore & SMP: When Parallelism Gets Real</span>
+    </a>
+    <a href="11-3-mpu-memory-protection.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.3</span>
+      <span>Memory Protection with the MPU</span>
+    </a>
+    <a href="11-4-mixed-criticality.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.4</span>
+      <span>Mixed-Criticality Systems</span>
+    </a>
+    <a href="11-5-resource-reservation.html" class="lesson-side-link" aria-current="page">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.5</span>
+      <span>Resource Reservation & Bandwidth Servers</span>
+    </a>
+    <a href="11-6-realtime-communication.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.6</span>
+      <span>Real-Time Communication: CAN, TSN & End-to-End Latency</span>
+    </a>
+    <a href="11-7-security.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.7</span>
+      <span>Security for RTOS Systems</span>
+    </a>
+    <a href="11-8-energy-aware-scheduling.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">11.8</span>
+      <span>Energy-Aware Scheduling: DVFS & DPM</span>
+    </a>
+      </nav>
+
+      <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>All modules</span>
+      </a>
+      <a href="../../multicore.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">science</span>
+        <span>Multi-Core lab page</span>
+      </a>
+    </div>
+  </aside>
+
+        <article class="flex flex-col gap-gutter-xl lg:col-span-9">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The missing guarantee</h2>
+        </div>
+        <div class="lesson-prose"><p>Module 02 gave you <em>analysis</em>: if utilization ≤ bound, deadlines hold. But analysis assumes every task <em>behaves</em> - stays within WCET, releases no faster than its period. What enforces that against a buggy task, a flood of aperiodic requests, or a third-party component you do not control? Nothing in a standard fixed-priority kernel. <strong>Resource reservation</strong> adds the missing enforcement: each task (or server) gets a guaranteed, <em>capped</em> share of the CPU.</p>
+<p>The property purchased is <strong>temporal isolation</strong>: <em>no task’s misbehavior can steal another task’s guaranteed share.</em> Combined with the MPU’s spatial isolation (Lesson 11.3), you get full fault containment.</p></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">02</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Constant Bandwidth Server (CBS) - the classic algorithm</h2>
+        </div>
+        <div class="lesson-prose"><p>Wrap each workload in a server with two parameters: <strong>(Qs, Ts)</strong> - maximum budget per period. Its <em>bandwidth</em> is <strong>Us = Qs/Ts</strong> (e.g., Qs = 2 ms, Ts = 10 ms → 20% of CPU, guaranteed and capped).</p>
+<p>The rules:</p>
+<ol>
+  <li>While the server executes, its <strong>budget drains</strong> in real time.</li>
+  <li>Budget hits zero → the server’s <strong>deadline is postponed</strong> by Ts and its <strong>budget refilled</strong> by Qs. Postponing demotes the server in an EDF schedule - it can never exceed its share, no matter what it asks for.</li>
+  <li>New work arrives with an empty server → budget refilled, fresh deadline assigned.</li>
+  <li>Schedulability test: <strong>Σ Us ≤ 1</strong> - beautifully simple.</li>
+</ol></div>
+      </section>
+
+<figure class="flex flex-col overflow-hidden rounded-md border border-light-outline-variant">
+    <figcaption class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container px-gutter-md py-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">C · budget enforcement sketch</span>
+      <button type="button" class="copy-code font-mono text-label-sm text-light-primary hover:underline">Copy</button>
+    </figcaption>
+    <pre class="overflow-x-auto bg-light-inverse-surface p-gutter-md font-mono text-mono-md leading-relaxed text-light-inverse-on-surface"><code>// Sketch: budget enforcement via task accounting hooks
+void vApplicationTickHook(void) {
+    if (xCurrentServer &amp;&amp; xCurrentServer-&gt;budget &gt; 0)
+        xCurrentServer-&gt;budget--;                    // drain per tick (or finer via DWT)
+    if (xCurrentServer &amp;&amp; xCurrentServer-&gt;budget == 0) {
+        xCurrentServer-&gt;deadline += xCurrentServer-&gt;period;   // postpone
+        xCurrentServer-&gt;budget    = xCurrentServer-&gt;capacity; // refill
+        resort_ready_list_by_deadline();                      // EDF bookkeeping
+    }
+}</code></pre>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        
+        <div class="lesson-prose"><p>Production implementations track budget at microsecond resolution with runtime-stats counters (Lesson 9.1) - tick granularity is too coarse.</p></div>
+      </section>
+
+<figure class="flex flex-col gap-gutter-sm">
+    <figcaption class="font-title text-title-md font-bold text-light-on-surface">Hard vs soft reservation</figcaption>
+    <div class="overflow-x-auto rounded-md border border-light-outline-variant">
+      <table class="w-full border-collapse text-left font-body text-body-md text-light-on-surface-variant">
+        <thead class="bg-light-surface-container-low">
+          <tr><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary"></th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Soft (classic CBS)</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Hard</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">On budget exhaustion</td><td class="px-gutter-sm py-gutter-xs align-top ">Deadline postponed - task runs later</td><td class="px-gutter-sm py-gutter-xs align-top ">Task <strong>suspended</strong> until replenishment</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Overrunning work</td><td class="px-gutter-sm py-gutter-xs align-top ">Eventually completes</td><td class="px-gutter-sm py-gutter-xs align-top ">Delayed to next period</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Use for</td><td class="px-gutter-sm py-gutter-xs align-top ">Soft/aperiodic workloads, media</td><td class="px-gutter-sm py-gutter-xs align-top ">Untrusted/buggy components</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">FreeRTOS fit</td><td class="px-gutter-sm py-gutter-xs align-top ">Custom EDF layer needed</td><td class="px-gutter-sm py-gutter-xs align-top ">Possible on fixed priority with suspend/resume enforcement</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The graduation from aperiodic servers</h2>
+        </div>
+        <div class="lesson-prose"><p>Module 02’s sporadic server was a polite fiction: it worked because we <em>declared</em> task parameters. CBS turns the declaration into a <strong>runtime-enforced contract</strong>. This is also exactly how hypervisors partition CPU between VMs on mixed-criticality ECUs - the same idea, one stack up.</p></div>
+      </section>
+
+<aside class="flex gap-gutter-sm rounded-md border p-gutter-md border-light-primary bg-light-surface-container-low text-light-on-surface">
+    <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">lightbulb</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-title text-title-md font-bold">Reservation turns unknowns into line items</span>
+      <div class="flex flex-col gap-gutter-xs font-body text-body-md"><p>A third-party library with unknown timing? Do not analyze it - <em>cap it</em>. Wrap it in a server at 15% bandwidth. Its worst case is now a schedule line item you control, not a mystery you hope about. The most practical trick in this module.</p></div>
+    </div>
+  </aside>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li>Analysis without enforcement is a promise; reservation makes it a contract.</li>
+  <li>CBS: drain budget on execution; on exhaustion, postpone deadline + refill. Bandwidth capped by construction; test is Σ Us ≤ 1.</li>
+  <li>Hard reservation suspends, soft postpones. Both deliver temporal isolation - the completion of fault containment alongside the MPU.</li>
+</ul></div>
+      </section>
+
+<section id="cbs-budget" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-sm bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-label-sm text-light-primary">Interactive</span>
+        <h2 class="font-title text-title-md text-light-on-surface">CBS Bandwidth Visualizer</h2>
+      </div>
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Slide budget and period · see the reservation</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+  <div id="cbs-sliders" class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2"></div>
+
+  <div class="flex flex-col gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+    <div class="flex items-center justify-between font-mono text-label-sm text-light-on-surface-variant">
+      <span>CPU reservation</span>
+      <span id="cbs-bandwidth" class="font-bold text-light-primary tabular-nums">20.0%</span>
+    </div>
+    <div id="cbs-bar" class="flex h-8 items-stretch overflow-hidden rounded-sm border border-light-outline-variant"></div>
+  </div>
+
+  <div id="cbs-metrics" class="grid grid-cols-2 gap-gutter-xs sm:grid-cols-4"></div>
+  <p id="cbs-note" class="font-body text-body-md text-light-on-surface-variant"></p>
+</div>
+  </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">1. A server with Qs = 3 ms, Ts = 12 ms has bandwidth:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">0.25 - 25% of CPU (answer B) - Us = Qs/Ts.</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">2. When a CBS server's budget exhausts mid-execution:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Deadline postponed by Ts and budget refilled - capping its share (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">3. Temporal isolation means:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">One task’s overrun cannot consume another task’s guaranteed CPU share (answer B) - spatial isolation is the MPU’s job.</p>
+      </div>
+    </div>
+  </section>
+
+<nav aria-label="Lesson navigation" class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+    <a href="11-4-mixed-criticality.html" class="flex flex-col gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="text-light-on-surface-variant">← 11.4</span>
+      <span class="font-title text-title-md text-light-on-surface">Mixed-Criticality Systems</span>
+    </a>
+    <a href="11-6-realtime-communication.html" class="flex flex-col items-end gap-gutter-xs text-right font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span>11.6 →</span>
+      <span class="font-title text-title-md text-light-on-surface">Real-Time Communication: CAN, TSN & End-to-End Latency</span>
+    </a>
+  </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../../index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="../../scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="../../interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="../../module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="../../memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="../../multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/lesson.js"></script>
+  <script src="../../assets/js/widgets/cbs-budget.js"></script>
+</body>
+</html>

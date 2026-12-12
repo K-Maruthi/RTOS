@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero - 8.5: Choosing an RTOS: A Structured Decision</title>
+  <meta name="description" content="Requirements eliminate candidates. You merely report the survivors.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../../index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../../index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="../../scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="../../interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="../../module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="../../memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="../../multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="../../index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="../../index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="../../index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-label-sm">
+            <a href="../../index.html" class="text-light-primary hover:underline">Curriculum</a>
+            <span class="text-light-outline-variant">/</span>
+            <a href="../../index.html#curriculum" class="text-light-primary hover:underline">Module 08 · Real Kernels in the Real World</a>
+            <span class="text-light-outline-variant">/</span>
+            <span class="text-light-on-surface-variant">Lesson 8.5</span>
+          </div>
+          <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">Choosing an RTOS: A Structured Decision</h1>
+              <p class="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">Requirements eliminate candidates. You merely report the survivors.</p>
+            </div>
+            <span class="self-start rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary md:self-auto">10 min · Lesson 05 / 5</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[1200px] mx-auto px-page-margin py-section grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+<aside class="lg:col-span-3">
+    <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-20">
+      <div class="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+        <h2 class="font-title text-title-md font-bold text-light-on-surface">Objectives</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Drive selection from requirements, not fashion</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Build and defend a comparison matrix</span>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Module 08 lessons" class="flex flex-col gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-sm">
+        <span class="px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-on-surface-variant">Module 08 · 5 lessons</span>
+    <a href="8-1-freertos-deep-dive.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">8.1</span>
+      <span>FreeRTOS Deep Dive: Kernel Objects & FreeRTOSConfig.h</span>
+    </a>
+    <a href="8-2-zephyr-intro.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">8.2</span>
+      <span>Zephyr: Devicetree, Kconfig, Threads</span>
+    </a>
+    <a href="8-3-landscape-certification.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">8.3</span>
+      <span>The Landscape: Kernels, Architectures & Certification</span>
+    </a>
+    <a href="8-4-porting.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">8.4</span>
+      <span>Porting an RTOS to New Hardware</span>
+    </a>
+    <a href="8-5-choosing-an-rtos.html" class="lesson-side-link" aria-current="page">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">8.5</span>
+      <span>Choosing an RTOS: A Structured Decision</span>
+    </a>
+      </nav>
+
+      <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>All modules</span>
+      </a>
+      
+    </div>
+  </aside>
+
+        <article class="flex flex-col gap-gutter-xl lg:col-span-9">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The questions that actually decide</h2>
+        </div>
+        <div class="lesson-prose"><ol>
+  <li><strong>Certification?</strong> Safety domain → pre-certified kernel or a certification program (SAFERTOS, QNX OS for Safety, VxWorks Cert). No domain → open kernels win.</li>
+  <li><strong>Fault isolation?</strong> Untrusted or third-party components, mixed criticality → microkernel or MPU-enforced separation.</li>
+  <li><strong>Ecosystem fit?</strong> Need drivers for <em>your</em> radio, filesystem, TLS, OTA - today, maintained? Zephyr and vendor SDKs lead here.</li>
+  <li><strong>Resources?</strong> Under 16 KB RAM → picokernels (ThreadX). Linux-class SoC → maybe you do not need an RTOS at all (or you need one <em>beside</em> Linux: AMP).</li>
+  <li><strong>Multicore?</strong> SMP support is now table stakes (FreeRTOS v11+, Zephyr) but asymmetric multicore (AMP) remains a design project.</li>
+  <li><strong>Team &amp; longevity?</strong> Who maintains this in 10 years? Governance (Linux Foundation, Eclipse) and commercial support contracts are both legitimate answers; "a vendor SDK nobody maintains" is not.</li>
+  <li><strong>License.</strong> MIT/Apache (FreeRTOS, ThreadX, Zephyr, RT-Thread): permissive, no copyleft friction. Commercial: you are buying evidence and support, per Lesson 8.3.</li>
+</ol></div>
+      </section>
+
+<figure class="flex flex-col gap-gutter-sm">
+    <figcaption class="font-title text-title-md font-bold text-light-on-surface">The matrix</figcaption>
+    <div class="overflow-x-auto rounded-md border border-light-outline-variant">
+      <table class="w-full border-collapse text-left font-body text-body-md text-light-on-surface-variant">
+        <thead class="bg-light-surface-container-low">
+          <tr><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary"></th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">License</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Cert path</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Min footprint</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">MPU</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">SMP</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Ecosystem</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">FreeRTOS</td><td class="px-gutter-sm py-gutter-xs align-top ">MIT</td><td class="px-gutter-sm py-gutter-xs align-top ">SAFERTOS / self</td><td class="px-gutter-sm py-gutter-xs align-top ">~6–10 KB</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes (v11+)</td><td class="px-gutter-sm py-gutter-xs align-top ">Huge</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Zephyr</td><td class="px-gutter-sm py-gutter-xs align-top ">Apache 2.0</td><td class="px-gutter-sm py-gutter-xs align-top ">Safety program underway</td><td class="px-gutter-sm py-gutter-xs align-top ">~8–32 KB</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Very large</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Eclipse ThreadX</td><td class="px-gutter-sm py-gutter-xs align-top ">MIT</td><td class="px-gutter-sm py-gutter-xs align-top ">Pre-cert history</td><td class="px-gutter-sm py-gutter-xs align-top ">~2 KB</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Large</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">VxWorks</td><td class="px-gutter-sm py-gutter-xs align-top ">Commercial</td><td class="px-gutter-sm py-gutter-xs align-top ">Cert editions</td><td class="px-gutter-sm py-gutter-xs align-top ">Medium</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Mature</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">QNX</td><td class="px-gutter-sm py-gutter-xs align-top ">Commercial</td><td class="px-gutter-sm py-gutter-xs align-top ">ASIL D / SIL 3</td><td class="px-gutter-sm py-gutter-xs align-top ">Medium</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes (isolation)</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Automotive</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">RT-Thread</td><td class="px-gutter-sm py-gutter-xs align-top ">Apache 2.0</td><td class="px-gutter-sm py-gutter-xs align-top ">Limited</td><td class="px-gutter-sm py-gutter-xs align-top ">Small</td><td class="px-gutter-sm py-gutter-xs align-top ">Partial</td><td class="px-gutter-sm py-gutter-xs align-top ">Yes</td><td class="px-gutter-sm py-gutter-xs align-top ">Growing IoT</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+<aside class="flex gap-gutter-sm rounded-md border p-gutter-md border-light-secondary bg-light-surface-container-low text-light-on-surface">
+    <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">warning</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-title text-title-md font-bold">Total cost is not the sticker price</span>
+      <div class="flex flex-col gap-gutter-xs font-body text-body-md"><p>A free kernel with poor driver support for your hardware costs you six months of driver work. A $50k commercial license with certified evidence can <em>save</em> a million in certification labor. Price the integration and the evidence, not the download.</p></div>
+    </div>
+  </aside>
+
+<section id="rtos-selector" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-sm bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-label-sm text-light-primary">Interactive</span>
+        <h2 class="font-title text-title-md text-light-on-surface">RTOS Selector</h2>
+      </div>
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Toggle requirements to eliminate candidates</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+  <div id="rtos-needs" class="flex flex-wrap gap-gutter-xs"></div>
+  <div id="rtos-matrix" class="flex flex-col gap-gutter-xs"></div>
+  <p id="rtos-verdict" class="font-body text-body-md text-light-on-surface-variant"></p>
+</div>
+  </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">02</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li>Requirements eliminate; you do not "pick a favorite".</li>
+  <li>License, evidence and maintenance are costs; footprint and features are constraints.</li>
+  <li>The honest default for uncertified embedded: FreeRTOS or Zephyr, chosen by ecosystem fit.</li>
+</ul></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">1. The strongest reason to choose a commercial certified kernel:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The certification evidence pack and support liability chain (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">2. For a 32 KB RAM sensor node with no certification needs, the matrix favors:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">FreeRTOS or ThreadX (answer C).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">3. "Total cost of an RTOS" properly includes:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">License + driver integration + certification evidence + maintenance (answer B).</p>
+      </div>
+    </div>
+  </section>
+
+<nav aria-label="Lesson navigation" class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+    <a href="8-4-porting.html" class="flex flex-col gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="text-light-on-surface-variant">← 8.4</span>
+      <span class="font-title text-title-md text-light-on-surface">Porting an RTOS to New Hardware</span>
+    </a>
+    <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">← Back to curriculum</a>
+  </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../../index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="../../scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="../../interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="../../module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="../../memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="../../multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/lesson.js"></script>
+  <script src="../../assets/js/widgets/rtos-selector.js"></script>
+</body>
+</html>

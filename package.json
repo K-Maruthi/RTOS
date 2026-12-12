@@ -1,0 +1,17 @@
+{
+  "name": "tickzero",
+  "version": "2.4.0",
+  "private": true,
+  "description": "TickZero - an interactive RTOS learning site. Visual, hands-on tracks on scheduling, interrupts, synchronization, memory and multi-core kernels.",
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "dev": "node scripts/dev.js",
+    "build:css": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch",
+    "build:lessons": "node scripts/build-lessons.js",
+    "build": "node scripts/build-lessons.js && tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

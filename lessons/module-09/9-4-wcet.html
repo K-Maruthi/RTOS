@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero - 9.4: WCET: Measuring the Worst Case</title>
+  <meta name="description" content="Every schedulability guarantee rests on this number. Measurement gives you a lower bound, not the truth.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../../index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../../index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="../../scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="../../interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="../../module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="../../memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="../../multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="../../index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="../../index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="../../index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-label-sm">
+            <a href="../../index.html" class="text-light-primary hover:underline">Curriculum</a>
+            <span class="text-light-outline-variant">/</span>
+            <a href="../../index.html#curriculum" class="text-light-primary hover:underline">Module 09 · Debugging, Tracing & Analysis</a>
+            <span class="text-light-outline-variant">/</span>
+            <span class="text-light-on-surface-variant">Lesson 9.4</span>
+          </div>
+          <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">WCET: Measuring the Worst Case</h1>
+              <p class="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">Every schedulability guarantee rests on this number. Measurement gives you a lower bound, not the truth.</p>
+            </div>
+            <span class="self-start rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary md:self-auto">14 min · Lesson 04 / 4</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[1200px] mx-auto px-page-margin py-section grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+<aside class="lg:col-span-3">
+    <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-20">
+      <div class="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+        <h2 class="font-title text-title-md font-bold text-light-on-surface">Objectives</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Define WCET and its role in schedulability</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Measure execution time via GPIO and the DWT cycle counter</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Explain why measurement alone can never prove the worst case</span>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Module 09 lessons" class="flex flex-col gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-sm">
+        <span class="px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-on-surface-variant">Module 09 · 4 lessons</span>
+    <a href="9-1-runtime-stats.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.1</span>
+      <span>Runtime Statistics & vTaskGetRunTimeStats</span>
+    </a>
+    <a href="9-2-trace-visualization.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.2</span>
+      <span>Trace Visualization</span>
+    </a>
+    <a href="9-3-bug-catalog.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.3</span>
+      <span>The Bug Catalog: Classic RTOS Failures</span>
+    </a>
+    <a href="9-4-wcet.html" class="lesson-side-link" aria-current="page">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.4</span>
+      <span>WCET: Measuring the Worst Case</span>
+    </a>
+      </nav>
+
+      <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>All modules</span>
+      </a>
+      
+    </div>
+  </aside>
+
+        <article class="flex flex-col gap-gutter-xl lg:col-span-9">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The number everything depends on</h2>
+        </div>
+        <div class="lesson-prose"><p>Back in Module 02, schedulability analysis asked for each task’s <strong>Worst-Case Execution Time</strong> - and we quietly assumed you had it. RM bounds and response-time analysis are exactly as trustworthy as the WCET you feed them. <strong>Garbage in, guarantees out the window.</strong> This lesson is where that number comes from.</p></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">02</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Method 1: GPIO + oscilloscope - zero-overhead truth</h2>
+        </div>
+        <div class="lesson-prose"><p>Run the measured code between two pin writes:</p></div>
+      </section>
+
+<figure class="flex flex-col overflow-hidden rounded-md border border-light-outline-variant">
+    <figcaption class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container px-gutter-md py-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">C</span>
+      <button type="button" class="copy-code font-mono text-label-sm text-light-primary hover:underline">Copy</button>
+    </figcaption>
+    <pre class="overflow-x-auto bg-light-inverse-surface p-gutter-md font-mono text-mono-md leading-relaxed text-light-inverse-on-surface"><code>void vControlTask(void *pv) {
+    TickType_t xLastWake = xTaskGetTickCount();
+    for (;;) {
+        vTaskDelayUntil(&amp;xLastWake, pdMS_TO_TICKS(10));
+        GPIO_SET(TRIG);            // ↑ rising edge: work begins
+        run_control_step();        // the code under test
+        GPIO_CLEAR(TRIG);          // ↓ falling edge: work done
+    }
+}</code></pre>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        
+        <div class="lesson-prose"><p>A logic analyzer on the pin shows pulse width = execution time, per invocation, with <strong>zero code overhead</strong>. Run it for hours, log every pulse, take the maximum. This is the field workhorse - cheap, honest, and it captures the <em>real</em> system including cache behavior and compiler output.</p></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Method 2: the DWT cycle counter - inside the chip</h2>
+        </div>
+        <div class="lesson-prose"><p>Cortex-M3+ carries a free-running cycle counter: in-circuit, no pin needed, cycle-accurate - ideal for profiling functions and for histograms of <em>every</em> invocation in a test rig.</p></div>
+      </section>
+
+<figure class="flex flex-col overflow-hidden rounded-md border border-light-outline-variant">
+    <figcaption class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container px-gutter-md py-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">C</span>
+      <button type="button" class="copy-code font-mono text-label-sm text-light-primary hover:underline">Copy</button>
+    </figcaption>
+    <pre class="overflow-x-auto bg-light-inverse-surface p-gutter-md font-mono text-mono-md leading-relaxed text-light-inverse-on-surface"><code>static void dwt_init(void) {
+    CoreDebug-&gt;DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT-&gt;CYCCNT = 0;
+    DWT-&gt;CTRL  |= DWT_CTRL_CYCCNTENA_Msk;
+}
+
+uint32_t t0 = DWT-&gt;CYCCNT;
+run_control_step();
+uint32_t cycles = DWT-&gt;CYCCNT - t0;     // exact cycles, ±few for instrumentation
+float us = (float)cycles / (SystemCoreClock / 1000000U);</code></pre>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The uncomfortable truth about measurement</h2>
+        </div>
+        <div class="lesson-prose"><p>You have now measured the <strong>Observed</strong> Worst-Case Execution Time. The true WCET may be worse, lurking behind:</p>
+<ul>
+  <li><strong>An input you did not test</strong> - the pathological sensor value that takes the long branch.</li>
+  <li><strong>A state you did not reach</strong> - the nearly-full buffer that changes loop counts.</li>
+  <li><strong>Cache/flash state</strong> - first execution after reset, or after another task evicted your cache lines.</li>
+</ul>
+<p>The testing paradox from Lesson 3.1 returns, wearing a timing costume. Mitigations:</p>
+<ol>
+  <li><strong>Measure with worst-case inputs deliberately constructed</strong>, not whatever the bench produces.</li>
+  <li><strong>Measure in the integrated system</strong> (real cache pressure, real interrupts) - or measure clean and add an interference budget.</li>
+  <li><strong>Apply a safety factor</strong> - industry practice runs 20–100% on top of measured maxima, depending on criticality.</li>
+  <li><strong>Static analysis</strong> (AbsInt aiT, Bound-T, RapiTime) computes WCET <em>bounds</em> from the binary using a processor model - mathematically sound, but needs loop-bound annotations and a model of your exact MCU. This is what certified avionics does; it is also why certified code forbids recursion and unbounded loops.</li>
+</ol></div>
+      </section>
+
+<aside class="flex gap-gutter-sm rounded-md border p-gutter-md border-light-secondary bg-light-surface-container-low text-light-on-surface">
+    <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">warning</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-title text-title-md font-bold">The lab maximum is a lower bound on your ignorance</span>
+      <div class="flex flex-col gap-gutter-xs font-body text-body-md"><p>"It never took longer than 3.2 ms in testing" means: <em>you never saw worse than 3.2 ms.</em> Ship 3.2 ms into a hard real-time system and you have bet the product that your test coverage was complete. It was not. Use the safety factor.</p></div>
+    </div>
+  </aside>
+
+<section id="wcet-bench" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-sm bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-label-sm text-light-primary">Interactive</span>
+        <h2 class="font-title text-title-md text-light-on-surface">WCET Bench</h2>
+      </div>
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Sample the function, then hunt the worst case</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+    <div class="flex flex-wrap items-center gap-gutter-xs">
+      <button type="button" id="wcet-run" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-mono text-label-sm hover:bg-light-primary-container transition-colors duration-state-change">Run 10,000 invocations</button>
+      <button type="button" id="wcet-worst" aria-pressed="false" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-label-sm hover:border-light-primary transition-colors duration-state-change">Discover worst-case input</button>
+      <button type="button" id="wcet-cold" aria-pressed="false" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-label-sm hover:border-light-primary transition-colors duration-state-change">Cache-cold mode</button>
+    </div>
+    <span id="wcet-readout" class="font-mono text-label-sm font-bold text-light-primary tabular-nums">max 0 µs</span>
+  </div>
+
+  <div class="relative h-44 overflow-hidden rounded border border-light-outline-variant bg-light-surface-container-lowest">
+    <svg id="wcet-histogram" viewBox="0 0 320 120" preserveAspectRatio="none" class="h-full w-full" aria-hidden="true"></svg>
+    <span class="absolute left-2 top-1 font-mono text-label-sm text-light-on-surface-variant">execution time histogram</span>
+  </div>
+
+  <div id="wcet-stats" class="grid grid-cols-3 gap-gutter-xs"></div>
+  <p id="wcet-note" class="font-body text-body-md text-light-on-surface-variant"></p>
+</div>
+  </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li>WCET feeds every schedulability guarantee; measure it with GPIO pins (zero overhead) or the DWT cycle counter (in-chip, exact).</li>
+  <li>Measurement yields <em>observed</em> WCET - construct worst-case inputs and states deliberately.</li>
+  <li>Safety factor on measurements; static analysis with bounds when certification demands proof.</li>
+</ul></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">1. GPIO-toggle measurement's main advantage:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Zero instrumentation overhead on the measured code (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">2. The DWT cycle counter measures:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Exact CPU cycles between two reads (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">3. Measured maximum execution time in testing is best described as:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">A lower bound on the true WCET - plus whatever your test coverage missed (answer B).</p>
+      </div>
+    </div>
+  </section>
+
+<nav aria-label="Lesson navigation" class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+    <a href="9-3-bug-catalog.html" class="flex flex-col gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="text-light-on-surface-variant">← 9.3</span>
+      <span class="font-title text-title-md text-light-on-surface">The Bug Catalog: Classic RTOS Failures</span>
+    </a>
+    <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">← Back to curriculum</a>
+  </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../../index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="../../scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="../../interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="../../module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="../../memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="../../multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/lesson.js"></script>
+  <script src="../../assets/js/widgets/wcet-bench.js"></script>
+</body>
+</html>

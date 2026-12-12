@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero - 9.3: The Bug Catalog: Classic RTOS Failures</title>
+  <meta name="description" content="Symptom → cause → tool, and the diagnosis order that keeps you from guessing.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../../index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../../index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="../../scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="../../interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="../../module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="../../memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="../../multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="../../index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="../../index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="../../index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-label-sm">
+            <a href="../../index.html" class="text-light-primary hover:underline">Curriculum</a>
+            <span class="text-light-outline-variant">/</span>
+            <a href="../../index.html#curriculum" class="text-light-primary hover:underline">Module 09 · Debugging, Tracing & Analysis</a>
+            <span class="text-light-outline-variant">/</span>
+            <span class="text-light-on-surface-variant">Lesson 9.3</span>
+          </div>
+          <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">The Bug Catalog: Classic RTOS Failures</h1>
+              <p class="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">Symptom → cause → tool, and the diagnosis order that keeps you from guessing.</p>
+            </div>
+            <span class="self-start rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary md:self-auto">13 min · Lesson 03 / 4</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[1200px] mx-auto px-page-margin py-section grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+<aside class="lg:col-span-3">
+    <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-20">
+      <div class="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+        <h2 class="font-title text-title-md font-bold text-light-on-surface">Objectives</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Map symptoms to probable causes using the whole course</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Apply a systematic diagnosis order</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Preserve evidence instead of destroying it</span>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Module 09 lessons" class="flex flex-col gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-sm">
+        <span class="px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-on-surface-variant">Module 09 · 4 lessons</span>
+    <a href="9-1-runtime-stats.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.1</span>
+      <span>Runtime Statistics & vTaskGetRunTimeStats</span>
+    </a>
+    <a href="9-2-trace-visualization.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.2</span>
+      <span>Trace Visualization</span>
+    </a>
+    <a href="9-3-bug-catalog.html" class="lesson-side-link" aria-current="page">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.3</span>
+      <span>The Bug Catalog: Classic RTOS Failures</span>
+    </a>
+    <a href="9-4-wcet.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">9.4</span>
+      <span>WCET: Measuring the Worst Case</span>
+    </a>
+      </nav>
+
+      <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>All modules</span>
+      </a>
+      
+    </div>
+  </aside>
+
+        <article class="flex flex-col gap-gutter-xl lg:col-span-9">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Symptom → cause → tool</h2>
+        </div>
+        <div class="lesson-prose"><p>Most RTOS bugs are catalog bugs. Learn the table until the mapping is reflex.</p></div>
+      </section>
+
+<figure class="flex flex-col gap-gutter-sm">
+    
+    <div class="overflow-x-auto rounded-md border border-light-outline-variant">
+      <table class="w-full border-collapse text-left font-body text-body-md text-light-on-surface-variant">
+        <thead class="bg-light-surface-container-low">
+          <tr><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Symptom</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Prime suspects</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">First tool</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Intermittent crashes, always somewhere different"</td><td class="px-gutter-sm py-gutter-xs align-top "><strong>Stack overflow</strong> (6.4), race condition (3.1)</td><td class="px-gutter-sm py-gutter-xs align-top ">Stack watermarks + overflow hook</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Task stuck forever, system otherwise fine"</td><td class="px-gutter-sm py-gutter-xs align-top "><strong>Deadlock</strong> (3.7), failed take never checked, missed event-group bit (4.4)</td><td class="px-gutter-sm py-gutter-xs align-top ">Debugger: inspect the blocked task’s wait object</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Works for hours, then malloc/create fails"</td><td class="px-gutter-sm py-gutter-xs align-top "><strong>Heap fragmentation</strong> (6.5)</td><td class="px-gutter-sm py-gutter-xs align-top "><code>xPortGetMinimumEverFreeHeapSize</code> trend</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Corruption around heavy interrupt load"</td><td class="px-gutter-sm py-gutter-xs align-top "><strong>NVIC priority misconfig</strong> (5.5), missing <code>FromISR</code></td><td class="px-gutter-sm py-gutter-xs align-top "><code>configASSERT</code> enabled? Then audit priorities</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Everything got slow after adding feature X"</td><td class="px-gutter-sm py-gutter-xs align-top "><strong>Priority inversion</strong> (3.5), daemon congestion (7.2), priority misassignment (4.2)</td><td class="px-gutter-sm py-gutter-xs align-top ">Trace viewer</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Missed deadlines only under load"</td><td class="px-gutter-sm py-gutter-xs align-top ">Unschedulable task set (02), inversion, long critical sections</td><td class="px-gutter-sm py-gutter-xs align-top ">Trace + RTA recheck</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Device dead, no output, happens at random"</td><td class="px-gutter-sm py-gutter-xs align-top ">Interrupt flag not cleared (5.2), watchdog reset loop</td><td class="px-gutter-sm py-gutter-xs align-top ">Register dump at reset cause</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">"Data occasionally stale or doubled"</td><td class="px-gutter-sm py-gutter-xs align-top ">Shared-consumer event bits (4.4), queue overflow policy (4.1), notification overwrite (4.5)</td><td class="px-gutter-sm py-gutter-xs align-top ">Trace + counters</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">02</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The diagnosis order</h2>
+        </div>
+        <div class="lesson-prose"><ol>
+  <li><strong>Reproduce under instrumentation</strong> - never debug a system you cannot observe. Stats task + trace recorder + asserts, always on in development.</li>
+  <li><strong>Read the cheap signals first</strong> - watermarks, heap minimum, blocked-task census. Half of all bugs surface here in minutes.</li>
+  <li><strong>Trace the failure</strong> - capture the ordering evidence.</li>
+  <li><strong>One hypothesis, one change</strong> - change two things and you have learned nothing; you may also have shipped a second bug.</li>
+  <li><strong>Verify under 10× stress</strong> - a concurrency fix "verified" at normal load is unverified (Lesson 3.1).</li>
+</ol></div>
+      </section>
+
+<aside class="flex gap-gutter-sm rounded-md border p-gutter-md border-light-error bg-light-error-container text-light-on-error-container">
+    <span class="material-symbols-outlined text-[20px] text-light-error" aria-hidden="true">warning</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-title text-title-md font-bold">Resets destroy evidence</span>
+      <div class="flex flex-col gap-gutter-xs font-body text-body-md"><p>"Reboot and see if it happens again" is the enemy of embedded debugging. Before <em>any</em> reset: dump the reset-cause register, the heap minimum, the task list and the trace buffer. A watchdog reset that erases its own history will happen a thousand times before you catch it. Make failure <strong>loud and self-documenting</strong>: error hooks that capture state <em>then</em> reset.</p></div>
+    </div>
+  </aside>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">03</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li>Most RTOS bugs are catalog bugs: stack, inversion, deadlock, fragmentation, config. Know the symptoms cold.</li>
+  <li>Diagnose with cheap observation before expensive intervention.</li>
+  <li>Preserve evidence on every failure path; make resets self-documenting.</li>
+</ul></div>
+      </section>
+
+<section id="bug-clinic" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-sm bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-label-sm text-light-primary">Interactive</span>
+        <h2 class="font-title text-title-md text-light-on-surface">Bug Clinic</h2>
+      </div>
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Diagnose six field symptoms</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+  <div class="flex items-center justify-between font-mono text-label-sm text-light-on-surface-variant">
+    <span id="bug-progress" class="tabular-nums">Case 1 / 6</span>
+    <span id="bug-score" class="font-bold text-light-primary tabular-nums">Score 0 / 6</span>
+  </div>
+
+  <div class="flex flex-col gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+    <span class="font-mono text-label-sm font-bold text-light-secondary">Symptom</span>
+    <p id="bug-symptom" class="font-body text-body-lg text-light-on-surface"></p>
+    <div id="bug-options" class="flex flex-col gap-gutter-xs"></div>
+    <div id="bug-feedback" class="hidden"></div>
+  </div>
+
+  <div class="flex items-center justify-between gap-gutter-sm">
+    <button type="button" id="bug-next" disabled class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-mono text-label-sm opacity-40">Next case →</button>
+    <button type="button" id="bug-restart" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-mono text-label-sm hover:border-light-primary transition-colors duration-state-change">Restart</button>
+  </div>
+</div>
+  </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">1. "Random crashes at unrelated code locations" most strongly suggests:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Stack overflow or memory corruption from another task (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">2. The correct first response to a watchdog reset in the field:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Capture reset cause, heap minimums, task list and trace buffer before restart (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">3. A fix for a race condition should be verified by:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Stress testing well beyond normal load conditions (answer B) - rare interleavings need pressure to surface.</p>
+      </div>
+    </div>
+  </section>
+
+<nav aria-label="Lesson navigation" class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+    <a href="9-2-trace-visualization.html" class="flex flex-col gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="text-light-on-surface-variant">← 9.2</span>
+      <span class="font-title text-title-md text-light-on-surface">Trace Visualization</span>
+    </a>
+    <a href="9-4-wcet.html" class="flex flex-col items-end gap-gutter-xs text-right font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span>9.4 →</span>
+      <span class="font-title text-title-md text-light-on-surface">WCET: Measuring the Worst Case</span>
+    </a>
+  </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../../index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="../../scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="../../interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="../../module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="../../memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="../../multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/lesson.js"></script>
+  <script src="../../assets/js/widgets/bug-clinic.js"></script>
+</body>
+</html>

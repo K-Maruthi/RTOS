@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero — Track 01: Scheduling & Task Lifecycle</title>
+  <meta name="description" content="Explore RTOS task states, kernel ready lists and a 16-tick fixed-priority scheduler simulator with rate-monotonic and EDF analysis.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="scheduling.html" aria-current="page" class="font-label text-label-lg transition-colors duration-state-change text-light-primary border-b-2 border-light-primary py-1">Scheduling</a>
+            <a href="interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="scheduling.html" class="mobile-nav-link" aria-current="page">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+<!-- Track Header -->
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="index.html" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm text-light-primary hover:underline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span>Overview</span>
+            </a>
+            <span class="font-mono text-label-sm text-light-outline-variant">/</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Track 01 · Scheduling &amp; Task Lifecycle</span>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Deterministic Scheduling &amp; Task States</h1>
+              <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Inspect how the RTOS kernel transitions Task Control Blocks across ready, delayed, and suspended lists, then tune priorities and periods in the 16ms discrete-tick simulator.</p>
+            </div>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs rounded-sm self-start md:self-auto">8 modules · 34 lessons</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Interactive Task State Machine -->
+      <section id="state-machine" class="border-b border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm text-light-primary">Kernel internals · Task lifecycle</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface">Task State Machine &amp; Kernel Lists</h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Left: Interactive SVG Task State Machine -->
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-label-sm text-light-primary bg-light-surface-variant px-gutter-sm py-0.5 rounded-sm">FSM · 04</span>
+                    <h3 class="font-title text-title-md text-light-on-surface">Task State Transitions</h3>
+                  </div>
+                  <span id="fsm-active-badge" class="font-mono text-label-sm text-light-primary font-bold">State: RUNNING</span>
+                </header>
+
+                <!-- Interactive SVG State Diagram -->
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md">
+                  <svg viewBox="0 0 460 190" class="w-full h-auto" role="img" aria-label="RTOS Task State Machine diagram">
+                    <defs>
+                      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"></path>
+                      </marker>
+                      <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                      </marker>
+                    </defs>
+
+                    <!-- Transition Arrows -->
+                    <line x1="145" y1="42" x2="295" y2="42" stroke="var(--outline-variant)" stroke-width="2" marker-end="url(#arrow)" id="edge-ready-running"></line>
+                    <line x1="295" y1="62" x2="145" y2="62" stroke="var(--outline-variant)" stroke-width="2" marker-end="url(#arrow)" id="edge-running-ready"></line>
+                    <line x1="365" y1="78" x2="365" y2="122" stroke="var(--outline-variant)" stroke-width="2" marker-end="url(#arrow)" id="edge-running-blocked"></line>
+                    <line x1="295" y1="150" x2="145" y2="95" stroke="var(--outline-variant)" stroke-width="2" marker-end="url(#arrow)" id="edge-blocked-ready"></line>
+                    <line x1="85" y1="78" x2="85" y2="122" stroke="var(--outline-variant)" stroke-width="2" marker-end="url(#arrow)" id="edge-ready-suspended"></line>
+
+                    <!-- Node: READY -->
+                    <g id="node-READY" onclick="setFsmState(&#39;READY&#39;)" class="cursor-pointer">
+                      <rect x="25" y="24" width="120" height="48" rx="6" fill="var(--surface-container-lowest)" stroke="var(--outline-variant)" stroke-width="2"></rect>
+                      <text x="85" y="47" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">READY</text>
+                      <text x="85" y="63" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="var(--on-surface-variant)">pxReadyTasksLists</text>
+                    </g>
+
+                    <!-- Node: RUNNING -->
+                    <g id="node-RUNNING" onclick="setFsmState(&#39;RUNNING&#39;)" class="cursor-pointer">
+                      <rect x="305" y="24" width="120" height="48" rx="6" fill="var(--primary)" stroke="var(--primary)" stroke-width="2"></rect>
+                      <text x="365" y="47" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-primary)">RUNNING</text>
+                      <text x="365" y="63" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="var(--on-primary-container)">pxCurrentTCB</text>
+                    </g>
+
+                    <!-- Node: BLOCKED -->
+                    <g id="node-BLOCKED" onclick="setFsmState(&#39;BLOCKED&#39;)" class="cursor-pointer">
+                      <rect x="305" y="128" width="120" height="48" rx="6" fill="var(--surface-container-lowest)" stroke="var(--outline-variant)" stroke-width="2"></rect>
+                      <text x="365" y="151" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">BLOCKED</text>
+                      <text x="365" y="167" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="var(--on-surface-variant)">xDelayedTaskList</text>
+                    </g>
+
+                    <!-- Node: SUSPENDED -->
+                    <g id="node-SUSPENDED" onclick="setFsmState(&#39;SUSPENDED&#39;)" class="cursor-pointer">
+                      <rect x="25" y="128" width="120" height="48" rx="6" fill="var(--surface-container-lowest)" stroke="var(--outline-variant)" stroke-width="2"></rect>
+                      <text x="85" y="151" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="var(--on-surface)">SUSPENDED</text>
+                      <text x="85" y="167" text-anchor="middle" font-family="Lato, sans-serif" font-size="10" fill="var(--on-surface-variant)">xSuspendedTaskList</text>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Trigger Buttons -->
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button type="button" onclick="setFsmState(&#39;RUNNING&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low font-mono text-label-sm text-light-on-surface hover:border-light-primary">Dispatch</button>
+                  <button type="button" onclick="setFsmState(&#39;READY&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low font-mono text-label-sm text-light-on-surface hover:border-light-primary">Preempt</button>
+                  <button type="button" onclick="setFsmState(&#39;BLOCKED&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low font-mono text-label-sm text-light-on-surface hover:border-light-primary">vTaskDelay()</button>
+                  <button type="button" onclick="setFsmState(&#39;SUSPENDED&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant bg-light-surface-container-low font-mono text-label-sm text-light-on-surface hover:border-light-primary">vTaskSuspend()</button>
+                </div>
+              </div>
+
+              <p id="fsm-explanation" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant">
+                <span class="font-mono text-mono-md text-light-on-surface">pxCurrentTCB</span> points to this task. It owns the CPU until a higher-priority task wakes, its time slice expires, or it blocks on an OS primitive.
+              </p>
+            </article>
+
+            <!-- Right: Kernel List & TCB Pointer Reference -->
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">Kernel List Architecture</h3>
+                  <span class="font-mono text-label-sm text-light-secondary">O(1) Bitmap</span>
+                </header>
+
+                <div class="flex flex-col gap-gutter-sm">
+                  <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-label-sm text-light-primary font-bold">pxReadyTasksLists[N]</span>
+                      <span class="font-mono text-label-sm text-light-on-surface-variant">1 list / priority</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Uses a hardware CLZ instruction on <span class="font-mono text-mono-md text-light-on-surface">uxTopReadyPriority</span> to pick the highest-priority runnable task in constant time.</p>
+                  </div>
+
+                  <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-label-sm text-light-on-surface font-bold">xDelayedTaskList</span>
+                      <span class="font-mono text-label-sm text-light-on-surface-variant">Sorted by wake tick</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Tasks waiting on <span class="font-mono text-mono-md text-light-on-surface">vTaskDelay()</span> or queue timeouts sit here sorted by <span class="font-mono text-mono-md text-light-on-surface">xItemValue</span> so SysTick only checks the head.</p>
+                  </div>
+
+                  <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-label-sm text-light-on-surface font-bold">xSuspendedTaskList</span>
+                      <span class="font-mono text-label-sm text-light-on-surface-variant">No timeout</span>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Explicitly paused tasks excluded from scheduling until another task or ISR calls <span class="font-mono text-mono-md text-light-on-surface">vTaskResume()</span>.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between font-mono text-label-sm text-light-on-surface-variant">
+                <span>Zero busy-waiting</span>
+                <span>Idle task enters WFI</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Task Scheduler Simulator -->
+      <section id="task-simulator" class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Hands-on sandbox · Discrete-tick kernel</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">Interactive Task Scheduler Simulator</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Tune task priorities (<span class="font-mono text-mono-md text-light-on-surface">P</span>), periods (<span class="font-mono text-mono-md text-light-on-surface">T</span>), and execution times (<span class="font-mono text-mono-md text-light-on-surface">C</span>), then switch scheduling algorithms to observe real-time preemption and deadline misses across a 16ms window.</p>
+            </div>
+
+            <!-- Algorithm Selector -->
+            <div role="tablist" aria-label="Simulator scheduling algorithm" class="inline-flex p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant gap-gutter-xs self-start md:self-auto">
+              <button type="button" role="tab" id="sim-algo-rms" aria-selected="true" onclick="setSimAlgo(&#39;rms&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change">Fixed-Priority (RMS)</button>
+              <button type="button" role="tab" id="sim-algo-edf" aria-selected="false" onclick="setSimAlgo(&#39;edf&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Earliest Deadline (EDF)</button>
+              <button type="button" role="tab" id="sim-algo-rr" aria-selected="false" onclick="setSimAlgo(&#39;rr&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Round-Robin (1ms)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Left: Task Configuration Panel -->
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">Task Control Blocks (TCB)</h3>
+                  <button type="button" onclick="resetSimTasks()" class="font-mono text-label-sm text-light-primary hover:underline">Reset defaults</button>
+                </header>
+
+                <div id="sim-task-list" class="flex flex-col gap-gutter-sm">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <!-- Schedulability & Utilization Readout -->
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-label-sm text-light-on-surface-variant">CPU Utilization (U)</span>
+                  <span id="sim-util-text" class="font-mono text-mono-md text-light-on-surface font-bold tabular-nums">75.0% (Bound: 77.9%)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-label-sm text-light-on-surface-variant">Deadline Audit</span>
+                  <span id="sim-status-badge" class="font-mono text-label-sm text-success font-bold tabular-nums">SCHEDULABLE · 0 misses</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right: 16-Tick Gantt Chart & Ready Queue Inspector -->
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-label-sm text-light-primary bg-light-surface-variant px-gutter-sm py-0.5 rounded-sm tabular-nums">16ms Trace</span>
+                    <h3 class="font-title text-title-md text-light-on-surface">Execution Timeline &amp; Ready Queue</h3>
+                  </div>
+
+                  <div class="flex items-center gap-gutter-xs">
+                    <button type="button" onclick="stepSimTick()" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-mono text-label-sm hover:border-light-primary">
+                      <span>Step +1ms</span>
+                    </button>
+                    <button type="button" onclick="toggleSimPlay()" id="sim-play-btn" class="inline-flex items-center gap-gutter-xs h-8 px-gutter-sm rounded bg-light-primary text-light-on-primary font-mono text-label-sm hover:bg-light-primary-container">
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true" id="sim-play-icon">play_arrow</span>
+                      <span id="sim-play-label">Simulate</span>
+                    </button>
+                  </div>
+                </header>
+
+                <!-- 16-Tick Gantt Grid -->
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm overflow-x-auto">
+                  <div id="sim-gantt-header" class="grid grid-cols-12 items-center gap-gutter-sm">
+                    <span class="col-span-3 font-mono text-label-sm text-light-on-surface-variant">Task</span>
+                    <div class="col-span-9 grid grid-cols-16 gap-0.5 font-mono text-label-sm text-light-on-surface-variant text-center tabular-nums" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+                      <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+                    </div>
+                  </div>
+                  <div id="sim-gantt-rows" class="flex flex-col gap-gutter-xs">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ready Queue Inspector at Active Tick -->
+              <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="sim-tick-label" class="font-mono text-label-sm text-light-primary font-bold tabular-nums">Tick T0:</span>
+                  <span id="sim-queue-info" class="font-mono text-label-sm text-light-on-surface-variant">Running Task_Control · Ready: [Task_Sensor, Task_Log]</span>
+                </div>
+                <span class="font-mono text-label-sm text-light-on-surface-variant">Click any tick or Step +1ms</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Ready List Explorer -->
+      <section id="ready-list" class="border-b border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm text-light-primary">Module 01 · Kernel data structures</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface">Ready List Explorer</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">The scheduler does not search for the highest-priority task - it reads a bitmap. Add, block and wake tasks and watch <span class="font-mono text-mono-md text-light-on-surface">pxReadyTasksLists[]</span> and <span class="font-mono text-mono-md text-light-on-surface">uxTopReadyPriority</span> update.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-label-sm text-light-primary bg-light-surface-variant px-gutter-sm py-0.5 rounded-sm">pxReadyTasksLists[N]</span>
+                    <h3 class="font-title text-title-md text-light-on-surface">Priority Ladder</h3>
+                  </div>
+                  <span id="ready-bitmap" class="font-mono text-label-sm text-light-primary font-bold tabular-nums">uxTopReadyPriority = 0b0011</span>
+                </header>
+
+                <div id="ready-lists" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs"></div>
+
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <button type="button" onclick="readyAddComms()" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-mono text-label-sm hover:bg-light-primary-container transition-colors duration-state-change">+ Task_Comms (P2)</button>
+                  <button type="button" onclick="readyBlockMotor()" class="px-gutter-sm py-gutter-xs rounded bg-light-secondary text-light-on-secondary font-mono text-label-sm hover:opacity-90 transition-colors duration-state-change">Block Task_Motor</button>
+                  <button type="button" onclick="readyWakeMotor()" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-mono text-label-sm hover:border-light-primary transition-colors duration-state-change">Wake Task_Motor</button>
+                  <button type="button" onclick="resetReadyList()" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm hover:text-light-on-surface transition-colors duration-state-change">Reset</button>
+                </div>
+              </div>
+
+              <p id="ready-note" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant"></p>
+            </article>
+
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">Dispatcher</h3>
+                  <span class="font-mono text-label-sm text-light-secondary">CLZ</span>
+                </header>
+
+                <div id="ready-dispatch" class="flex flex-col gap-gutter-sm"></div>
+
+                <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                  <div class="flex items-center justify-between mb-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-inverse-primary">Schedule trace</span>
+                    <span class="font-mono text-label-sm text-light-inverse-on-surface">vTaskSwitchContext()</span>
+                  </div>
+                  <p id="ready-log" class="font-mono text-mono-md text-light-inverse-on-surface"></p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant font-mono text-label-sm text-light-on-surface-variant">
+                <span>O(1) selection</span>
+                <span>Equal priority: round-robin</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Schedulability Calculator -->
+      <section id="sched-calculator" class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm text-light-primary">Module 02 · Theory meets numbers</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface">Schedulability Calculator</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Edit periods and execution times: the utilization bound gives a quick sufficient test, then exact response-time analysis (RTA) proves it task by task.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">Task Set</h3>
+                  <span class="font-mono text-label-sm text-light-on-surface-variant">D = T · RM priorities</span>
+                </header>
+
+                <div id="rta-tasks" class="flex flex-col gap-gutter-sm"></div>
+              </div>
+
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
+                <span class="font-mono text-label-sm text-light-on-surface-variant">C ≤ T for every task</span>
+                <button type="button" onclick="resetRtaTasks()" class="font-mono text-label-sm text-light-primary hover:underline">Reset defaults</button>
+              </div>
+            </article>
+
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">Analysis</h3>
+                  <span id="rta-verdict-badge" class="font-mono text-label-sm text-success font-bold">SCHEDULABLE</span>
+                </header>
+
+                <div id="rta-metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-xs"></div>
+
+                <div id="rta-table" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs"></div>
+
+                <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                  <div class="flex items-center justify-between mb-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-inverse-primary">Response time analysis</span>
+                    <span class="font-mono text-label-sm text-light-inverse-on-surface">R = C + Σ ⌈R/T⌉·C</span>
+                  </div>
+                  <p id="rta-log" class="font-mono text-mono-md text-light-inverse-on-surface"></p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant font-mono text-label-sm text-light-on-surface-variant">
+                <span>Fixed priority · preemptive</span>
+                <span>EDF bound: U ≤ 100%</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track Progression Strip -->
+      <section class="bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="index.html#curriculum" class="font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">← Back to Curriculum</a>
+          <a href="interrupts.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span>Next: Track 02 — Interrupts &amp; Context Switching</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="scheduling.html" aria-current="page" class="text-light-primary font-bold">Scheduling</a>
+          <a href="interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/pages/scheduling.js"></script>
+</body>
+</html>

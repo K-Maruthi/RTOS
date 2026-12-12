@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero - 12.7: Porting to an Automotive MCU & Toolchain</title>
+  <meta name="description" content="You do not hand-port RTA-OS; you select a qualified port, then prove the configuration, compiler and linker agree.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../../index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../../index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="../../scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="../../interrupts.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Interrupts</a>
+            <a href="../../module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="../../memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="../../multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="../../index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="../../index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../interrupts.html" class="mobile-nav-link">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="../../multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="../../index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm font-mono text-label-sm">
+            <a href="../../index.html" class="text-light-primary hover:underline">Curriculum</a>
+            <span class="text-light-outline-variant">/</span>
+            <a href="../../index.html#curriculum" class="text-light-primary hover:underline">Module 12 · Boot, Ports & Automotive RTOS</a>
+            <span class="text-light-outline-variant">/</span>
+            <span class="text-light-on-surface-variant">Lesson 12.7</span>
+          </div>
+          <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile text-balance text-light-on-surface lg:text-display-lg">Porting to an Automotive MCU & Toolchain</h1>
+              <p class="max-w-prose text-pretty font-body text-body-lg text-light-on-surface-variant">You do not hand-port RTA-OS; you select a qualified port, then prove the configuration, compiler and linker agree.</p>
+            </div>
+            <span class="self-start rounded-sm border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary md:self-auto">18 min · Lesson 07 / 8</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="max-w-[1200px] mx-auto px-page-margin py-section grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+<aside class="lg:col-span-3">
+    <div class="flex flex-col gap-gutter-lg lg:sticky lg:top-20">
+      <div class="flex flex-col gap-gutter-sm rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+        <h2 class="font-title text-title-md font-bold text-light-on-surface">Objectives</h2>
+        <ul class="flex flex-col gap-gutter-xs">
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Explain what a qualified port package contains</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Review linker, startup and compiler settings for an automotive MCU</span>
+          </li>
+          <li class="flex items-start gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+            <span class="material-symbols-outlined mt-0.5 text-[16px] text-light-primary" aria-hidden="true">check</span>
+            <span>Build a bring-up validation plan</span>
+          </li>
+        </ul>
+      </div>
+
+      <nav aria-label="Module 12 lessons" class="flex flex-col gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-sm">
+        <span class="px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-on-surface-variant">Module 12 · 8 lessons</span>
+    <a href="12-1-boot-and-startup.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.1</span>
+      <span>Boot & Startup Anatomy</span>
+    </a>
+    <a href="12-2-vector-tables-and-isr-glue.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.2</span>
+      <span>Vector Tables, Handlers & ISR Glue</span>
+    </a>
+    <a href="12-3-multicore-bring-up.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.3</span>
+      <span>Multicore Bring-Up: Boot, Cores & Per-Core State</span>
+    </a>
+    <a href="12-4-autosar-os-and-rta-os.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.4</span>
+      <span>AUTOSAR OS & RTA-OS Architecture</span>
+    </a>
+    <a href="12-5-static-configuration.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.5</span>
+      <span>Static Configuration: OIL, ARXML & Generated Code</span>
+    </a>
+    <a href="12-6-timing-and-memory-protection.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.6</span>
+      <span>Timing Protection & OS-Applications</span>
+    </a>
+    <a href="12-7-automotive-mcu-and-toolchain.html" class="lesson-side-link" aria-current="page">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.7</span>
+      <span>Porting to an Automotive MCU & Toolchain</span>
+    </a>
+    <a href="12-8-safety-evidence-and-integration.html" class="lesson-side-link">
+      <span class="font-mono text-label-sm text-light-primary tabular-nums">12.8</span>
+      <span>Safety Evidence & AUTOSAR Integration</span>
+    </a>
+      </nav>
+
+      <a href="../../index.html#curriculum" class="inline-flex items-center gap-gutter-xs px-gutter-sm font-mono text-label-sm text-light-primary hover:underline">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+        <span>All modules</span>
+      </a>
+      
+    </div>
+  </aside>
+
+        <article class="flex flex-col gap-gutter-xl lg:col-span-9">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The port is a product, not a side project</h2>
+        </div>
+        <div class="lesson-prose"><p>With a commercial automotive OS, "porting" usually means <strong>selecting</strong> a port supplied and qualified by the OS vendor for a specific CPU core and compiler version. The port package contains the context-switch code, interrupt entry/exit, the kernel's hardware abstraction, linker templates and a validation suite.</p>
+<p>Writing your own port is possible on some architectures, but it moves a large safety argument onto your team. For ASIL-rated work, the default answer is a vendor-qualified port with a documented safety manual.</p></div>
+      </section>
+
+<figure class="flex flex-col gap-gutter-sm">
+    <figcaption class="font-title text-title-md font-bold text-light-on-surface">Typical automotive targets (verify current vendor support)</figcaption>
+    <div class="overflow-x-auto rounded-md border border-light-outline-variant">
+      <table class="w-full border-collapse text-left font-body text-body-md text-light-on-surface-variant">
+        <thead class="bg-light-surface-container-low">
+          <tr><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">MCU family</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Core(s)</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Common toolchains</th><th scope="col" class="whitespace-nowrap border-b border-light-outline-variant px-gutter-sm py-gutter-xs font-mono text-label-sm text-light-primary">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Infineon AURIX TC3xx</td><td class="px-gutter-sm py-gutter-xs align-top ">TriCore</td><td class="px-gutter-sm py-gutter-xs align-top ">TASKING, GHS</td><td class="px-gutter-sm py-gutter-xs align-top ">Lockstep cores, safety peripherals, multicore OS</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Renesas RH850/U2A</td><td class="px-gutter-sm py-gutter-xs align-top ">RH850 G4MH</td><td class="px-gutter-sm py-gutter-xs align-top ">GHS, IAR</td><td class="px-gutter-sm py-gutter-xs align-top ">Automotive body/chassis, multicore</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">NXP S32K3</td><td class="px-gutter-sm py-gutter-xs align-top ">Cortex-M7</td><td class="px-gutter-sm py-gutter-xs align-top ">GHS, GCC (S32 Design Studio)</td><td class="px-gutter-sm py-gutter-xs align-top ">Body/zone controllers, AUTOSAR integration</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">NXP S32Z/E</td><td class="px-gutter-sm py-gutter-xs align-top ">Cortex-R52</td><td class="px-gutter-sm py-gutter-xs align-top ">GHS, Arm Compiler</td><td class="px-gutter-sm py-gutter-xs align-top ">Real-time domain controllers, virtualization</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">ST Stellar</td><td class="px-gutter-sm py-gutter-xs align-top ">Cortex-M/R</td><td class="px-gutter-sm py-gutter-xs align-top ">GHS, TASKING</td><td class="px-gutter-sm py-gutter-xs align-top ">Domain/zone architectures</td></tr>
+          <tr class="border-b border-light-outline-variant last:border-0"><td class="px-gutter-sm py-gutter-xs align-top whitespace-nowrap font-mono text-label-sm font-bold text-light-on-surface">Generic Cortex-R52</td><td class="px-gutter-sm py-gutter-xs align-top ">Cortex-R52</td><td class="px-gutter-sm py-gutter-xs align-top ">Arm Compiler, GHS</td><td class="px-gutter-sm py-gutter-xs align-top ">Hypervisor-capable, lockstep options</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">02</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">The three files that decide whether it boots</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li><strong>Startup code</strong> - who sets MSP, copies .data, enables FPU/cache, and jumps to the OS entry point. In an AUTOSAR project this is often generated or supplied by the MCU abstraction layer, not written by the application team.</li>
+  <li><strong>Linker/scatter file</strong> - where the vector table, OS data, stacks, MPU regions and shared memory live. Alignment is part of correctness.</li>
+  <li><strong>Compiler configuration</strong> - ABI, FPU, optimisation, interrupt qualifiers, section attributes and the exact version the port was qualified against.</li>
+</ul></div>
+      </section>
+
+<figure class="flex flex-col overflow-hidden rounded-md border border-light-outline-variant">
+    <figcaption class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container px-gutter-md py-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">TEXT · Linker concerns for an automotive image (conceptual)</span>
+      <button type="button" class="copy-code font-mono text-label-sm text-light-primary hover:underline">Copy</button>
+    </figcaption>
+    <pre class="overflow-x-auto bg-light-inverse-surface p-gutter-md font-mono text-mono-md leading-relaxed text-light-inverse-on-surface"><code>MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 4M
+  RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 1M
+}
+
+SECTIONS {
+  .vectors ORIGIN(FLASH) : ALIGN(512) {
+    KEEP(*(.vectors))
+  } &gt; FLASH
+
+  .os_data : ALIGN(32) {
+    *(.os_cfg)
+    *(.os_stacks)
+  } &gt; RAM
+
+  .mpu_regions : ALIGN(32) {
+    KEEP(*(.mpu_cfg))
+  } &gt; RAM
+}
+
+/* Also verify: cache-line alignment for shared buffers, */
+/* no DMA buffer inside an MPU-protected stack, and */
+/* the vector table not overlapping the bootloader header. */</code></pre>
+  </figure>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">03</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Compiler qualification and ABI</h2>
+        </div>
+        <div class="lesson-prose"><p>ISO 26262 treats the compiler as a tool: you need evidence that it correctly translates your source, usually through a qualified compiler or a tool confidence argument plus validation. The practical checks are concrete:</p>
+<ul>
+  <li>Use the <strong>exact compiler version and options</strong> the port was qualified with.</li>
+  <li>Confirm FPU and stack alignment match the ABI (AAPCS), especially with lazy FPU stacking.</li>
+  <li>Check interrupt attributes, section placement and optimisation behaviour on the target - not just the host build.</li>
+  <li>Run the vendor port validation suite, then your own stress and timing tests with the production optimisation level.</li>
+</ul></div>
+      </section>
+
+<section id="port-matrix" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-sm bg-light-surface-variant px-gutter-sm py-0.5 font-mono text-label-sm text-light-primary">Interactive</span>
+        <h2 class="font-title text-title-md text-light-on-surface">Port & Toolchain Planner</h2>
+      </div>
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Pick MCU + compiler + safety target · get the review list</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+  <div class="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">MCU family</span>
+      <div id="port-mcus" class="flex flex-wrap gap-gutter-xs"></div>
+    </div>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-mono text-label-sm text-light-on-surface-variant">Compiler</span>
+      <div id="port-compilers" class="flex flex-wrap gap-gutter-xs"></div>
+    </div>
+  </div>
+
+  <div id="port-verdict" class="rounded border p-gutter-md"></div>
+  <div id="port-checklist" class="flex flex-col gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md font-mono text-label-sm text-light-on-surface-variant"></div>
+  <p id="port-note" class="font-body text-body-md text-light-on-surface-variant"></p>
+</div>
+  </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Bring-up validation plan</h2>
+        </div>
+        <div class="lesson-prose"><ol>
+  <li>Boot to the OS entry point with interrupts masked; verify MSP and vector table with a debugger.</li>
+  <li>Start one task, toggle a pin, verify the tick on a scope.</li>
+  <li>Verify context switches with two tasks at different rates.</li>
+  <li>Exercise one category-2 ISR and the OS handoff.</li>
+  <li>Enable MPU/OS-Applications and verify an intentional access fault is attributed correctly.</li>
+  <li>Enable timing protection and deliberately overrun a task; verify the hook action.</li>
+  <li>Run the vendor validation suite plus a 24-hour interrupt/context-switch storm at production optimisation.</li>
+  <li>Record compiler version, options, linker map and configuration hash as evidence.</li>
+</ol></div>
+      </section>
+
+<aside class="flex gap-gutter-sm rounded-md border p-gutter-md border-light-secondary bg-light-surface-container-low text-light-on-surface">
+    <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">warning</span>
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="font-title text-title-md font-bold">The example project is not evidence</span>
+      <div class="flex flex-col gap-gutter-xs font-body text-body-md"><p>A vendor example that blinks an LED proves the silicon works. It does not prove your clock tree, watchdog window, MPU map, interrupt priorities, timing budgets, compiler options or multicore startup. Every one of those is a line item in the safety case.</p></div>
+    </div>
+  </aside>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
+        </div>
+        <div class="lesson-prose"><ul>
+  <li>Commercial automotive OS work starts with a qualified port for a specific core and compiler version.</li>
+  <li>Startup, linker and compiler settings are part of the port contract; changing any of them invalidates the evidence.</li>
+  <li>Bring-up validation is a documented sequence, not a smoke test.</li>
+</ul></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+    <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+    </header>
+    <div class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">1. A vendor-qualified OS port is qualified for:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">A specific core/compiler combination and version, with a documented safety argument (answer B).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">2. Changing the compiler optimisation level after qualification:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Invalidates the qualification evidence and requires re-validation (answer C).</p>
+      </div>
+      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+        <p class="font-body text-body-md font-bold text-light-on-surface">3. The vector table address and alignment belong in:</p>
+        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
+        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The linker/scatter file and startup code, verified against the core requirements (answer A).</p>
+      </div>
+    </div>
+  </section>
+
+<nav aria-label="Lesson navigation" class="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant pt-gutter-lg">
+    <a href="12-6-timing-and-memory-protection.html" class="flex flex-col gap-gutter-xs font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="text-light-on-surface-variant">← 12.6</span>
+      <span class="font-title text-title-md text-light-on-surface">Timing Protection & OS-Applications</span>
+    </a>
+    <a href="12-8-safety-evidence-and-integration.html" class="flex flex-col items-end gap-gutter-xs text-right font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+      <span>12.8 →</span>
+      <span class="font-title text-title-md text-light-on-surface">Safety Evidence & AUTOSAR Integration</span>
+    </a>
+  </nav>
+        </article>
+      </div>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../../index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="../../scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="../../interrupts.html" class="hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+          <a href="../../module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="../../memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="../../multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../../assets/js/site.js"></script>
+  <script src="../../assets/js/lesson.js"></script>
+  <script src="../../assets/js/widgets/port-matrix.js"></script>
+</body>
+</html>

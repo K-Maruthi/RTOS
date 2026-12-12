@@ -1,0 +1,384 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ------------------------------------------------------------------
+     Theme tokens.
+     `light-*` Tailwind colors are mapped to these variables, so every
+     utility follows the active theme. Add a theme by adding a block here
+     plus an entry in the header picker (see ASSETS in scripts/assemble.js).
+     ------------------------------------------------------------------ */
+  :root {
+    color-scheme: light;
+
+    /* Signal Teal (default) */
+    --primary: #005c55;
+    --on-primary: #ffffff;
+    --primary-container: #0f766e;
+    --on-primary-container: #a3faef;
+    --secondary: #904d00;
+    --on-secondary: #ffffff;
+    --secondary-container: #fe932c;
+    --on-secondary-container: #663500;
+    --tertiary: #7f4025;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #9c573a;
+    --on-tertiary-container: #ffe5db;
+    --error: #ba1a1a;
+    --on-error: #ffffff;
+    --error-container: #ffdad6;
+    --on-error-container: #93000a;
+    --background: #f7faf8;
+    --on-background: #181c1c;
+    --surface: #f7faf8;
+    --surface-dim: #d7dbd9;
+    --surface-bright: #f7faf8;
+    --surface-container-lowest: #ffffff;
+    --surface-container-low: #f1f4f3;
+    --surface-container: #ebefed;
+    --surface-container-high: #e5e9e7;
+    --surface-container-highest: #e0e3e1;
+    --on-surface: #181c1c;
+    --surface-variant: #d9e5e2;
+    --on-surface-variant: #3e4947;
+    --outline: #6e7977;
+    --outline-variant: #bdc9c6;
+    --inverse-surface: #2d3130;
+    --inverse-on-surface: #eef1f0;
+    --inverse-primary: #80d5cb;
+    --signal: #d97707;
+    --success: #15803d;
+    --warning: #b45309;
+  }
+
+  /* Warm ivory paper, blueprint indigo, vermilion reserved for faults. */
+  [data-theme='editorial'] {
+    color-scheme: light;
+
+    --primary: #1e3a8a;
+    --on-primary: #ffffff;
+    --primary-container: #3b5bb5;
+    --on-primary-container: #eef2ff;
+    --secondary: #8a5306;
+    --on-secondary: #ffffff;
+    --secondary-container: #f2dfb9;
+    --on-secondary-container: #4a3200;
+    --tertiary: #6b4e2e;
+    --on-tertiary: #ffffff;
+    --tertiary-container: #e8d5bc;
+    --on-tertiary-container: #3a2812;
+    --error: #b3261e;
+    --on-error: #ffffff;
+    --error-container: #f9dcd7;
+    --on-error-container: #5c150f;
+    --background: #f8f3e9;
+    --on-background: #1b1813;
+    --surface: #f8f3e9;
+    --surface-dim: #d8ccb6;
+    --surface-bright: #fffcf5;
+    --surface-container-lowest: #fffcf5;
+    --surface-container-low: #f3ecdd;
+    --surface-container: #ede5d4;
+    --surface-container-high: #e6dcc9;
+    --surface-container-highest: #dfd4bf;
+    --on-surface: #1b1813;
+    --surface-variant: #e7ddca;
+    --on-surface-variant: #5a5346;
+    --outline: #8b8172;
+    --outline-variant: #d3c7b2;
+    --inverse-surface: #211d17;
+    --inverse-on-surface: #f7f0e1;
+    --inverse-primary: #afc2f5;
+    --signal: #1e3a8a;
+    --success: #2e6b34;
+    --warning: #8a5306;
+  }
+
+  /* Obsidian matte, bone white, one amber accent. */
+  [data-theme='terminal'] {
+    color-scheme: dark;
+
+    --primary: #ffa028;
+    --on-primary: #1a1102;
+    --primary-container: #7a4b08;
+    --on-primary-container: #ffd9a0;
+    --secondary: #e4e0d5;
+    --on-secondary: #121214;
+    --secondary-container: #3a3a3e;
+    --on-secondary-container: #e4e0d5;
+    --tertiary: #c9c5ba;
+    --on-tertiary: #17171a;
+    --tertiary-container: #3a3a3e;
+    --on-tertiary-container: #edeae2;
+    --error: #ff5c4d;
+    --on-error: #2a0603;
+    --error-container: #4a100b;
+    --on-error-container: #ffdad4;
+    --background: #0b0b0c;
+    --on-background: #edeae2;
+    --surface: #0b0b0c;
+    --surface-dim: #080809;
+    --surface-bright: #1e1e21;
+    --surface-container-lowest: #121214;
+    --surface-container-low: #161618;
+    --surface-container: #1b1b1e;
+    --surface-container-high: #232326;
+    --surface-container-highest: #2c2c30;
+    --on-surface: #edeae2;
+    --surface-variant: #26262a;
+    --on-surface-variant: #a8a49a;
+    --outline: #6b675e;
+    --outline-variant: #35342f;
+    --inverse-surface: #050506;
+    --inverse-on-surface: #edeae2;
+    --inverse-primary: #ffa028;
+    --signal: #ffa028;
+    --success: #8fdd9c;
+    --warning: #ffc46b;
+  }
+
+  /* Charcoal slate, phosphor cyan for CPU, amber for interrupts. */
+  [data-theme='oscilloscope'] {
+    color-scheme: dark;
+
+    --primary: #2dd4c6;
+    --on-primary: #032420;
+    --primary-container: #0b4f49;
+    --on-primary-container: #8bf2e8;
+    --secondary: #ffad1f;
+    --on-secondary: #2a1800;
+    --secondary-container: #5c3a00;
+    --on-secondary-container: #ffd9a0;
+    --tertiary: #a7b4c0;
+    --on-tertiary: #10151a;
+    --tertiary-container: #33404c;
+    --on-tertiary-container: #e7edf2;
+    --error: #ff6b6b;
+    --on-error: #2b0505;
+    --error-container: #451a1a;
+    --on-error-container: #ffd5d5;
+    --background: #0e1318;
+    --on-background: #e7edf2;
+    --surface: #0e1318;
+    --surface-dim: #0a0e12;
+    --surface-bright: #202832;
+    --surface-container-lowest: #141a20;
+    --surface-container-low: #171e25;
+    --surface-container: #1b232b;
+    --surface-container-high: #222b34;
+    --surface-container-highest: #2a343e;
+    --on-surface: #e7edf2;
+    --surface-variant: #26313b;
+    --on-surface-variant: #a7b4c0;
+    --outline: #667684;
+    --outline-variant: #2e3a45;
+    --inverse-surface: #070a0d;
+    --inverse-on-surface: #e7edf2;
+    --inverse-primary: #2dd4c6;
+    --signal: #2dd4c6;
+    --success: #58e0a6;
+    --warning: #ffc24d;
+  }
+
+  /* Soldermask green, silkscreen white, copper traces. */
+  [data-theme='pcb'] {
+    color-scheme: dark;
+
+    --primary: #d9a05b;
+    --on-primary: #241505;
+    --primary-container: #7a4e22;
+    --on-primary-container: #ffe2bd;
+    --secondary: #e9efe4;
+    --on-secondary: #0b2b21;
+    --secondary-container: #1e5a45;
+    --on-secondary-container: #d9f0e4;
+    --tertiary: #b9c9bd;
+    --on-tertiary: #0a261e;
+    --tertiary-container: #2a5a49;
+    --on-tertiary-container: #d9f0e4;
+    --error: #ff7a66;
+    --on-error: #2e0703;
+    --error-container: #4a1810;
+    --on-error-container: #ffd9d1;
+    --background: #0a2e24;
+    --on-background: #edf3ea;
+    --surface: #0a2e24;
+    --surface-dim: #07241c;
+    --surface-bright: #174536;
+    --surface-container-lowest: #0f3a2d;
+    --surface-container-low: #0c3328;
+    --surface-container: #123f32;
+    --surface-container-high: #194a3b;
+    --surface-container-highest: #205544;
+    --on-surface: #edf3ea;
+    --surface-variant: #173f33;
+    --on-surface-variant: #b9c9bd;
+    --outline: #7e9387;
+    --outline-variant: #2a5044;
+    --inverse-surface: #06201a;
+    --inverse-on-surface: #edf3ea;
+    --inverse-primary: #d9a05b;
+    --signal: #d9a05b;
+    --success: #8fd9a8;
+    --warning: #e8c07a;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Material Symbols is loaded as a local subset in assets/css/fonts.css */
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+@layer components {
+  /* Skip link for keyboard users */
+  .skip-link {
+    @apply absolute left-gutter-md top-gutter-md z-50 -translate-y-24 rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-transform duration-state-change focus:translate-y-0;
+  }
+
+  /* Mobile navigation panel */
+  .mobile-nav-panel {
+    @apply border-t border-light-outline-variant bg-light-surface px-page-margin py-gutter-md shadow-sm;
+  }
+
+  .mobile-nav-link {
+    @apply flex items-center justify-between rounded px-gutter-sm py-gutter-sm font-label text-label-lg text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface;
+  }
+
+  .mobile-nav-link[aria-current='page'] {
+    @apply bg-light-surface-container-low text-light-primary;
+  }
+
+  /* Theme picker entries */
+  .theme-choice {
+    @apply flex items-center justify-between gap-gutter-sm rounded px-gutter-sm py-gutter-sm text-left font-label text-label-lg text-light-on-surface transition-colors duration-state-change;
+  }
+
+  .theme-choice:hover {
+    @apply bg-light-surface-container-low;
+  }
+
+  .theme-choice[aria-pressed='true'] {
+    @apply bg-light-surface-container-low text-light-primary;
+  }
+
+  /* Lesson article typography */
+  .lesson-prose {
+    @apply flex flex-col gap-gutter-md font-body text-body-lg text-light-on-surface-variant;
+  }
+
+  .lesson-prose p {
+    @apply text-body-lg text-light-on-surface-variant;
+  }
+
+  .lesson-prose strong {
+    @apply font-bold text-light-on-surface;
+  }
+
+  .lesson-prose em {
+    @apply text-light-on-surface;
+  }
+
+  .lesson-prose code {
+    @apply rounded-sm border border-light-outline-variant bg-light-surface-container px-1 py-0.5 font-mono text-mono-md text-light-on-surface;
+  }
+
+  .lesson-prose ul {
+    @apply flex list-disc flex-col gap-gutter-xs pl-gutter-lg;
+  }
+
+  .lesson-prose ol {
+    @apply flex list-decimal flex-col gap-gutter-xs pl-gutter-lg;
+  }
+
+  .lesson-prose a {
+    @apply text-light-primary underline underline-offset-2;
+  }
+
+  .lesson-prose blockquote {
+    @apply border-l-2 border-light-primary pl-gutter-md font-mono text-mono-md text-light-on-surface;
+  }
+
+  .lesson-prose h3 {
+    @apply pt-gutter-xs font-title text-title-md font-bold text-light-on-surface;
+  }
+
+  /* Lesson sidebar */
+  .lesson-side-link {
+    @apply flex items-start gap-gutter-sm rounded px-gutter-sm py-gutter-xs font-body text-body-md text-light-on-surface-variant transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-on-surface;
+  }
+
+  .lesson-side-link[aria-current='page'] {
+    @apply bg-light-surface-container-low font-bold text-light-primary;
+  }
+
+  /* Slim scrollbars for code snippets and timelines */
+  .overflow-x-auto::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .overflow-x-auto::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .overflow-x-auto::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-light-outline-variant;
+  }
+}
+
+@layer utilities {
+  .page-enter {
+    animation: page-enter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,613 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero — Track 02: Interrupts &amp; Context Switching</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-signal': '#D97707',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#A3FAEF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#7F4025',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#9C573A',
+        'light-on-tertiary-container': '#FFE5DB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF8',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF8',
+        'light-surface-dim': '#D7DBD9',
+        'light-surface-bright': '#F7FAF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEFED',
+        'light-surface-container-high': '#E5E9E7',
+        'light-surface-container-highest': '#E0E3E1',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#D9E5E2',
+        'light-on-surface-variant': '#3E4947',
+        'light-outline': '#6E7977',
+        'light-outline-variant': '#BDC9C6',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#80D5CB',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#0F766E',
+        'dark-on-primary-container': '#A3FAEF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB598',
+        'dark-on-tertiary': '#552007',
+        'dark-tertiary-container': '#9C573A',
+        'dark-on-tertiary-container': '#FFE5DB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E1',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A39',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#262B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E1',
+        'dark-surface-variant': '#3E4947',
+        'dark-on-surface-variant': '#BDC9C6',
+        'dark-outline': '#889391',
+        'dark-outline-variant': '#3E4947',
+        'dark-inverse-surface': '#E0E3E1',
+        'dark-inverse-on-surface': '#2D3130',
+        'dark-inverse-primary': '#006A63',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Lato:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../rtos-landing/RtosLanding.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../rtos-landing/RtosLanding.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+            <a href="../rtos-scheduling/RtosScheduling.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+            <a href="../rtos-interrupts/RtosInterrupts.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1">Interrupts</a>
+            <a href="../rtos-sync-ipc/RtosSyncIpc.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+            <a href="../rtos-memory/RtosMemory.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+            <a href="../rtos-multicore/RtosMulticore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../rtos-landing/RtosLanding.html#curriculum" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">All tracks</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Track Header -->
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="../rtos-landing/RtosLanding.html" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm text-light-primary hover:underline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span>Overview</span>
+            </a>
+            <span class="font-mono text-label-sm text-light-outline-variant">/</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Track 02 · Hardware &amp; Interrupts</span>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Interrupts &amp; Context Switching</h1>
+              <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Step through a 30-cycle ARM Cortex-M4 PendSV switch on the Process Stack (PSP), then inspect NVIC nesting, tail-chaining, and safe FromISR deferral.</p>
+            </div>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs rounded-sm self-start md:self-auto">6 modules · 28 lessons</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Step-by-Step Context Switch Anatomy -->
+      <section id="context-switch" class="border-b border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Interactive anatomy · ARM Cortex-M4</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">What happens inside a 30-cycle context switch</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Step through the four hardware and PendSV stages to see how the CPU transitions from <span class="font-mono text-mono-md text-light-on-surface">Task_A</span> to <span class="font-mono text-mono-md text-light-on-surface">Task_B</span> without corrupting a single register.</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span id="ctx-cycles" class="font-mono text-label-sm text-light-on-surface bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-xs rounded-sm tabular-nums">Step 2 of 4 · 12 cycles</span>
+              <button type="button" onclick="nextCtxStep()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                <span>Next stage</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Stage Step Selector -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm" role="tablist" aria-label="Context switch stages">
+            <button type="button" onclick="setCtxStep(0)" id="ctx-tab-0" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">01 · Trigger</span>
+              <span class="font-title text-title-md text-light-on-surface">SysTick &amp; PendSV</span>
+            </button>
+            <button type="button" onclick="setCtxStep(1)" id="ctx-tab-1" class="text-left p-gutter-md rounded-md border border-light-primary bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change shadow-sm">
+              <span class="font-mono text-label-sm text-light-primary tabular-nums">02 · Hardware</span>
+              <span class="font-title text-title-md text-light-on-surface">Auto-Stack (R0–R3)</span>
+            </button>
+            <button type="button" onclick="setCtxStep(2)" id="ctx-tab-2" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">03 · Software</span>
+              <span class="font-title text-title-md text-light-on-surface">Save R4–R11 &amp; PSP</span>
+            </button>
+            <button type="button" onclick="setCtxStep(3)" id="ctx-tab-3" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">04 · Restore</span>
+              <span class="font-title text-title-md text-light-on-surface">Load TCB_B &amp; EXC_RETURN</span>
+            </button>
+          </div>
+
+          <!-- Visual Stack & Explanation Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm">
+            <!-- Left: Stack Frame Visualizer -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-sm text-light-on-surface">Process Stack (PSP) Frame</span>
+                <span id="ctx-sp-label" class="font-mono text-label-sm text-light-primary tabular-nums">PSP → 0x2000_1F60</span>
+              </div>
+              <div id="ctx-stack-grid" class="grid grid-cols-2 gap-gutter-xs">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Right: Explanation & Register Assembly -->
+            <div class="lg:col-span-7 flex flex-col justify-between gap-gutter-md border-t lg:border-t-0 lg:border-l border-light-outline-variant pt-gutter-md lg:pt-0 lg:pl-gutter-lg">
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 id="ctx-title" class="font-headline text-headline-md text-light-on-surface">2. Hardware auto-stacks caller-saved registers</h3>
+                <p id="ctx-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">On exception entry, the Cortex-M4 hardware core automatically pushes 8 words (xPSR, PC, LR, R12, R3, R2, R1, R0) onto Task_A&#39;s Process Stack (PSP) in parallel with fetching the PendSV vector.</p>
+              </div>
+
+              <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                <div class="flex items-center justify-between mb-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-inverse-primary">Kernel execution</span>
+                  <span id="ctx-mode-badge" class="font-mono text-label-sm text-light-inverse-on-surface">Exception Entry · Hardware</span>
+                </div>
+                <pre id="ctx-code" class="font-mono text-mono-md text-light-inverse-on-surface overflow-x-auto">// Automatic hardware push to PSP (32 bytes):
+// [xPSR, PC, LR, R12, R3, R2, R1, R0]</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interrupt Service Routine Visualizer -->
+      <section id="isr-visualizer" class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Hardware boundary · NVIC &amp; Deferred ISRs</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">Interrupt Service Routine Visualizer</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Inspect how hardware interrupts preempt RTOS tasks on the Main Stack (<span class="font-mono text-mono-md text-light-on-surface">MSP</span>), chain nested IRQs, and safely wake blocked tasks via <span class="font-mono text-mono-md text-light-on-surface">FromISR</span> primitives.</p>
+            </div>
+
+            <!-- Scenario Selector -->
+            <div role="tablist" aria-label="ISR scenario" class="inline-flex p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant gap-gutter-xs self-start md:self-auto">
+              <button type="button" role="tab" id="isr-tab-deferred" aria-selected="true" onclick="setIsrScenario(&#39;deferred&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change">Deferred Task Notify</button>
+              <button type="button" role="tab" id="isr-tab-nested" aria-selected="false" onclick="setIsrScenario(&#39;nested&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Nested Tail-Chain</button>
+              <button type="button" role="tab" id="isr-tab-antipattern" aria-selected="false" onclick="setIsrScenario(&#39;antipattern&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Heavy ISR Anti-Pattern</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Left: NVIC & Stack Mode Inspector -->
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-label-sm text-light-secondary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">NVIC</span>
+                    <h3 class="font-title text-title-md text-light-on-surface">CPU Mode &amp; Vector State</h3>
+                  </div>
+                  <span id="isr-verdict-pill" class="font-mono text-label-sm text-success font-bold">1.42 µs · Safe</span>
+                </header>
+
+                <!-- Register Telemetry Grid -->
+                <div id="isr-registers" class="grid grid-cols-2 gap-gutter-xs">
+                  <!-- Populated by JS -->
+                </div>
+
+                <!-- Cycle Breakdown -->
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-on-surface-variant">Interrupt latency breakdown</span>
+                  <div id="isr-cycles-bar" class="flex items-center gap-1 h-6">
+                    <!-- Populated by JS -->
+                  </div>
+                  <span id="isr-cycles-caption" class="font-mono text-label-sm text-light-on-surface tabular-nums">12 cyc Entry + 18 cyc Notify + 12 cyc Exit = 42 cyc</span>
+                </div>
+              </div>
+
+              <p id="isr-left-note" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant">
+                ISRs execute in <span class="font-mono text-mono-md text-light-on-surface">Handler Mode</span> using the dedicated <span class="font-mono text-mono-md text-light-on-surface">MSP</span>, keeping task stacks isolated from interrupt nesting depth.
+              </p>
+            </article>
+
+            <!-- Right: Execution Flow & FromISR Kernel Code -->
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">ISR-to-Task Execution Flow</h3>
+                  <span id="isr-flow-badge" class="font-mono text-label-sm text-light-primary tabular-nums">xHigherPriorityTaskWoken = pdTRUE</span>
+                </header>
+
+                <!-- Multi-layer Execution Flow Timeline -->
+                <div id="isr-flow-tracks" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                  <!-- Populated by JS -->
+                </div>
+
+                <!-- Kernel C Snippet -->
+                <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                  <div class="flex items-center justify-between mb-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-inverse-primary">ISR Handler</span>
+                    <span id="isr-code-tag" class="font-mono text-label-sm text-light-inverse-on-surface">Non-blocking FromISR</span>
+                  </div>
+                  <pre id="isr-code-block" class="font-mono text-mono-md text-light-inverse-on-surface overflow-x-auto"></pre>
+                </div>
+              </div>
+
+              <p id="isr-right-desc" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track Progression Strip -->
+      <section class="bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="../rtos-scheduling/RtosScheduling.html" class="font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">← Track 01: Scheduling &amp; Task Lifecycle</a>
+          <a href="../rtos-sync-ipc/RtosSyncIpc.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span>Next: Tracks 03 &amp; 05 — Synchronization &amp; IPC</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../rtos-landing/RtosLanding.html" class="hover:text-light-on-surface">Overview</a>
+          <a href="../rtos-scheduling/RtosScheduling.html" class="hover:text-light-on-surface">Scheduling</a>
+          <a href="../rtos-interrupts/RtosInterrupts.html" class="text-light-primary font-bold">Interrupts</a>
+          <a href="../rtos-sync-ipc/RtosSyncIpc.html" class="hover:text-light-on-surface">Sync &amp; IPC</a>
+          <a href="../rtos-memory/RtosMemory.html" class="hover:text-light-on-surface">Memory</a>
+          <a href="../rtos-multicore/RtosMulticore.html" class="hover:text-light-on-surface">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Context Switch 4-Stage Interactive Anatomy
+    let ctxStep = 1;
+    const ctxStages = [
+      {
+        cycles: 'Step 1 of 4 · 0 cycles',
+        sp: 'PSP → 0x2000_1F80',
+        title: '1. SysTick sets PendSV pending bit',
+        desc: 'When a 1ms SysTick interrupt determines a higher-priority task is ready, it does not switch tasks inside SysTick itself. Instead, it writes to ICSR.PENDSVSET so the switch defers until all higher-priority hardware ISRs finish.',
+        mode: 'Handler Mode · MSP',
+        code: 'SCB->ICSR = SCB_ICSR_PENDSVSET_Msk; // Defer switch to lowest IRQ priority',
+        highlight: []
+      },
+      {
+        cycles: 'Step 2 of 4 · 12 cycles',
+        sp: 'PSP → 0x2000_1F60',
+        title: '2. Hardware auto-stacks caller-saved registers',
+        desc: 'On exception entry, the Cortex-M4 hardware core automatically pushes 8 words (xPSR, PC, LR, R12, R3, R2, R1, R0) onto Task_A\'s Process Stack (PSP) in parallel with fetching the PendSV vector.',
+        mode: 'Exception Entry · Hardware',
+        code: '// Automatic hardware push to PSP (32 bytes):\n// [xPSR, PC, LR, R12, R3, R2, R1, R0]',
+        highlight: ['xPSR', 'PC', 'LR', 'R12', 'R3', 'R2', 'R1', 'R0']
+      },
+      {
+        cycles: 'Step 3 of 4 · 21 cycles',
+        sp: 'PSP → 0x2000_1F40',
+        title: '3. PendSV saves R4–R11 & stores PSP in TCB_A',
+        desc: 'PendSV reads PSP into R0, pushes callee-saved registers R4–R11 using STMDB, and writes the updated stack pointer into Task_A\'s Task Control Block (TCB_A->pxTopOfStack).',
+        mode: 'PendSV_Handler · MSP',
+        code: 'mrs   r0, psp\nstmdb r0!, {r4-r11}\nstr   r0, [r1]        ; Save PSP to TCB_A',
+        highlight: ['R11', 'R10', 'R9', 'R8', 'R7', 'R6', 'R5', 'R4']
+      },
+      {
+        cycles: 'Step 4 of 4 · 30 cycles (~178 ns)',
+        sp: 'PSP → 0x2000_2B40 (Task_B)',
+        title: '4. Load TCB_B & return via EXC_RETURN',
+        desc: 'PendSV selects TCB_B, pops R4–R11 from Task_B\'s stack, updates PSP, and branches to EXC_RETURN (0xFFFFFFFD). Hardware automatically unstacks Task_B\'s R0–R3, PC, and xPSR.',
+        mode: 'Thread Mode · Task_B PSP',
+        code: 'ldr   r0, [r2]        ; Load TCB_B->pxTopOfStack\nldmia r0!, {r4-r11}\nmsr   psp, r0\nbx    lr              ; 0xFFFFFFFD -> Thread Mode',
+        highlight: ['xPSR', 'PC', 'LR', 'R12', 'R3', 'R2', 'R1', 'R0', 'R11', 'R10', 'R9', 'R8', 'R7', 'R6', 'R5', 'R4']
+      }
+    ];
+
+    const allRegs = [
+      { name: 'xPSR', addr: '1F7C', hw: true },
+      { name: 'PC', addr: '1F78', hw: true },
+      { name: 'LR', addr: '1F74', hw: true },
+      { name: 'R12', addr: '1F70', hw: true },
+      { name: 'R3', addr: '1F6C', hw: true },
+      { name: 'R2', addr: '1F68', hw: true },
+      { name: 'R1', addr: '1F64', hw: true },
+      { name: 'R0', addr: '1F60', hw: true },
+      { name: 'R11', addr: '1F5C', hw: false },
+      { name: 'R10', addr: '1F58', hw: false },
+      { name: 'R9', addr: '1F54', hw: false },
+      { name: 'R8', addr: '1F50', hw: false },
+      { name: 'R7', addr: '1F4C', hw: false },
+      { name: 'R6', addr: '1F48', hw: false },
+      { name: 'R5', addr: '1F44', hw: false },
+      { name: 'R4', addr: '1F40', hw: false }
+    ];
+
+    function setCtxStep(idx) {
+      ctxStep = idx;
+      const s = ctxStages[idx];
+      document.getElementById('ctx-cycles').textContent = s.cycles;
+      document.getElementById('ctx-sp-label').textContent = s.sp;
+      document.getElementById('ctx-title').textContent = s.title;
+      document.getElementById('ctx-desc').textContent = s.desc;
+      document.getElementById('ctx-mode-badge').textContent = s.mode;
+      document.getElementById('ctx-code').textContent = s.code;
+
+      for (let i = 0; i < 4; i++) {
+        const tab = document.getElementById(`ctx-tab-${i}`);
+        if (i === idx) {
+          tab.className = 'text-left p-gutter-md rounded-md border border-light-primary bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change shadow-sm';
+        } else {
+          tab.className = 'text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary';
+        }
+      }
+
+      document.getElementById('ctx-stack-grid').innerHTML = allRegs.map(reg => {
+        const active = s.highlight.includes(reg.name);
+        return `
+          <div class="px-gutter-sm py-gutter-xs rounded-sm border font-mono text-label-sm flex items-center justify-between tabular-nums ${active ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-low text-light-on-surface-variant border-light-outline-variant'}">
+            <span>${reg.name}</span>
+            <span>${reg.hw ? 'HW' : 'SW'} · ${reg.addr}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function nextCtxStep() {
+      setCtxStep((ctxStep + 1) % 4);
+    }
+
+    // 2. Interrupt Service Routine Visualizer
+    const isrScenarios = {
+      deferred: {
+        verdict: '1.42 µs · Safe',
+        verdictClass: 'font-mono text-label-sm text-success font-bold',
+        regs: [
+          { k: 'CPU Mode', v: 'Handler (MSP)' },
+          { k: 'IPSR', v: 'IRQ #37 (UART)' },
+          { k: 'BASEPRI', v: '0x00 (Unmasked)' },
+          { k: 'PendSV', v: 'Pending (Yield)' }
+        ],
+        cycles: [
+          { w: '28%', label: '12c Entry', c: 'bg-light-primary text-light-on-primary' },
+          { w: '44%', label: '18c Notify', c: 'bg-light-secondary text-light-on-secondary' },
+          { w: '28%', label: '12c Exit', c: 'bg-light-primary-container text-light-on-primary-container' }
+        ],
+        cyclesCap: '12 cyc Entry + 18 cyc Notify + 12 cyc Exit = 42 cyc (@168MHz ≈ 250ns)',
+        flowBadge: 'xHigherPriorityTaskWoken = pdTRUE',
+        tracks: [
+          { name: 'UART_RX_ISR', blocks: [{ s: 18, w: 12, l: 'NOTIFY', c: 'bg-light-secondary text-light-on-secondary' }] },
+          { name: 'PendSV', blocks: [{ s: 30, w: 8, l: 'CTX', c: 'bg-light-surface-container-high text-light-on-surface' }] },
+          { name: 'Task_Parser (P3)', blocks: [{ s: 38, w: 42, l: 'PROCESS PACKET', c: 'bg-light-primary text-light-on-primary' }] },
+          { name: 'Task_Main (P1)', blocks: [{ s: 0, w: 18, l: 'RUN', c: 'bg-light-primary-container text-light-on-primary-container' }, { s: 80, w: 20, l: 'RESUME', c: 'bg-light-primary-container text-light-on-primary-container' }] }
+        ],
+        codeTag: 'Non-blocking FromISR',
+        code: `void UART_RX_IRQHandler(void) {\n  BaseType_t xWoken = pdFALSE;\n  vTaskNotifyGiveFromISR(xParserTask, &xWoken);\n  portYIELD_FROM_ISR(xWoken); // Sets PendSV if P3 > P1\n}`,
+        rightDesc: 'The ISR only latches the hardware byte and wakes Task_Parser via vTaskNotifyGiveFromISR(). Heavy parsing runs in Thread Mode where it can be preempted safely.'
+      },
+      nested: {
+        verdict: 'Tail-Chained · -12 cyc',
+        verdictClass: 'font-mono text-label-sm text-light-primary font-bold',
+        regs: [
+          { k: 'CPU Mode', v: 'Handler (Nested)' },
+          { k: 'IPSR', v: 'IRQ #12 (DMA_TC)' },
+          { k: 'NVIC Pri', v: 'DMA(1) > UART(2)' },
+          { k: 'Stacking', v: 'Tail-Chained (6c)' }
+        ],
+        cycles: [
+          { w: '24%', label: '12c Entry', c: 'bg-light-primary text-light-on-primary' },
+          { w: '36%', label: 'DMA Preempt', c: 'bg-light-secondary text-light-on-secondary' },
+          { w: '16%', label: '6c Tail', c: 'bg-light-primary-container text-light-on-primary-container' },
+          { w: '24%', label: '12c Exit', c: 'bg-light-primary text-light-on-primary' }
+        ],
+        cyclesCap: 'Tail-chaining skips redundant unstack/restack between ISRs (saves 12 cycles)',
+        flowBadge: 'NVIC Preemption + Tail-Chaining',
+        tracks: [
+          { name: 'DMA_TC_ISR (P1)', blocks: [{ s: 28, w: 16, l: 'DMA PREEMPT', c: 'bg-light-primary text-light-on-primary' }] },
+          { name: 'UART_RX_ISR (P2)', blocks: [{ s: 16, w: 12, l: 'P1', c: 'bg-light-secondary text-light-on-secondary' }, { s: 44, w: 14, l: 'TAIL', c: 'bg-light-secondary text-light-on-secondary' }] },
+          { name: 'Task_Main (P1)', blocks: [{ s: 0, w: 16, l: 'RUN', c: 'bg-light-primary-container text-light-on-primary-container' }, { s: 58, w: 42, l: 'RESUME', c: 'bg-light-primary-container text-light-on-primary-container' }] }
+        ],
+        codeTag: 'Hardware NVIC Nesting',
+        code: `// DMA_TC (Pri 1) preempts UART_RX (Pri 2) on MSP.\n// On DMA_TC return, NVIC tail-chains back to UART_RX\n// in 6 cycles without popping R0-R3, PC, xPSR.`,
+        rightDesc: 'Because DMA_TC has a numerically lower NVIC priority (1 < 2), it preempts UART_RX mid-execution and uses hardware tail-chaining to resume without re-stacking.'
+      },
+      antipattern: {
+        verdict: 'FAULT · 420 µs jitter',
+        verdictClass: 'font-mono text-label-sm text-light-error font-bold',
+        regs: [
+          { k: 'CPU Mode', v: 'Handler (Stalled)' },
+          { k: 'IPSR', v: 'IRQ #37 (Blocked)' },
+          { k: 'Lower IRQs', v: 'Starved (420µs)' },
+          { k: 'RTOS Tick', v: 'Delayed!' }
+        ],
+        cycles: [
+          { w: '15%', label: '12c', c: 'bg-light-primary text-light-on-primary' },
+          { w: '75%', label: '420 µs JSON/printf inside ISR!', c: 'bg-light-error text-light-on-error' },
+          { w: '10%', label: 'Exit', c: 'bg-light-primary text-light-on-primary' }
+        ],
+        cyclesCap: 'Anti-pattern: blocking/looping in Handler Mode starves SysTick & lower IRQs',
+        flowBadge: 'Motor_PWM_ISR Missed Deadline',
+        tracks: [
+          { name: 'UART_RX_ISR (P2)', blocks: [{ s: 12, w: 68, l: 'HEAVY PARSE + PRINTF IN ISR', c: 'bg-light-error text-light-on-error' }] },
+          { name: 'SysTick (P15)', blocks: [{ s: 80, w: 8, l: 'LATE', c: 'bg-light-secondary text-light-on-secondary' }] },
+          { name: 'Task_Motor (P3)', blocks: [{ s: 0, w: 12, l: 'RUN', c: 'bg-light-primary text-light-on-primary' }, { s: 88, w: 12, l: 'STARVED', c: 'bg-light-surface-container-high text-light-on-surface-variant' }] }
+        ],
+        codeTag: 'Anti-Pattern (Do Not Ship)',
+        code: `void UART_RX_IRQHandler(void) {\n  parse_json_frame(rx_buf); // BAD: 420us in Handler Mode!\n  printf("OK\\n");           // BAD: UART TX spin-wait in ISR\n}`,
+        rightDesc: 'Executing loops, printf(), or blocking calls inside an ISR starves SysTick and all equal/lower-priority interrupts, breaking real-time determinism.'
+      }
+    };
+
+    function setIsrScenario(key) {
+      ['deferred', 'nested', 'antipattern'].forEach(k => {
+        const btn = document.getElementById(`isr-tab-${k}`);
+        if (k === key) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change';
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface';
+        }
+      });
+
+      const s = isrScenarios[key];
+      const vPill = document.getElementById('isr-verdict-pill');
+      vPill.textContent = s.verdict;
+      vPill.className = s.verdictClass;
+
+      document.getElementById('isr-registers').innerHTML = s.regs.map(r => `
+        <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-outline-variant flex flex-col">
+          <span class="font-mono text-label-sm text-light-on-surface-variant">${r.k}</span>
+          <span class="font-mono text-mono-md text-light-on-surface font-bold">${r.v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('isr-cycles-bar').innerHTML = s.cycles.map(c => `
+        <div class="h-full rounded-sm ${c.c} font-mono text-label-sm flex items-center justify-center overflow-hidden" style="width:${c.w}">
+          <span class="truncate px-1">${c.label}</span>
+        </div>
+      `).join('');
+      document.getElementById('isr-cycles-caption').textContent = s.cyclesCap;
+      document.getElementById('isr-flow-badge').textContent = s.flowBadge;
+
+      document.getElementById('isr-flow-tracks').innerHTML = s.tracks.map(t => `
+        <div class="grid grid-cols-12 items-center gap-gutter-sm">
+          <span class="col-span-4 sm:col-span-3 font-mono text-label-sm text-light-on-surface truncate">${t.name}</span>
+          <div class="col-span-8 sm:col-span-9 h-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm relative overflow-hidden">
+            ${t.blocks.map(b => `<div class="absolute top-1 bottom-1 rounded-sm ${b.c} font-mono text-label-sm flex items-center justify-center overflow-hidden" style="left:${b.s}%;width:${b.w}%"><span class="truncate px-1">${b.l}</span></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('isr-code-tag').textContent = s.codeTag;
+      document.getElementById('isr-code-block').textContent = s.code;
+      document.getElementById('isr-right-desc').textContent = s.rightDesc;
+    }
+
+    setCtxStep(1);
+    setIsrScenario('deferred');
+  </script>
+
+
+</body></html>

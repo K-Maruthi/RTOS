@@ -1,0 +1,667 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero — RTOS Internals, Scheduling &amp; Real-Time Systems</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-signal': '#D97707',
+        'success': '#15803D',
+        'warning': '#B45309',
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#A3FAEF',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#7F4025',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#9C573A',
+        'light-on-tertiary-container': '#FFE5DB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF8',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F7FAF8',
+        'light-surface-dim': '#D7DBD9',
+        'light-surface-bright': '#F7FAF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F3',
+        'light-surface-container': '#EBEFED',
+        'light-surface-container-high': '#E5E9E7',
+        'light-surface-container-highest': '#E0E3E1',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#D9E5E2',
+        'light-on-surface-variant': '#3E4947',
+        'light-outline': '#6E7977',
+        'light-outline-variant': '#BDC9C6',
+        'light-inverse-surface': '#2D3130',
+        'light-inverse-on-surface': '#EEF1F0',
+        'light-inverse-primary': '#80D5CB',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#0F766E',
+        'dark-on-primary-container': '#A3FAEF',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#FFB598',
+        'dark-on-tertiary': '#552007',
+        'dark-tertiary-container': '#9C573A',
+        'dark-on-tertiary-container': '#FFE5DB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#E0E3E1',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#363A39',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#262B2A',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#E0E3E1',
+        'dark-surface-variant': '#3E4947',
+        'dark-on-surface-variant': '#BDC9C6',
+        'dark-outline': '#889391',
+        'dark-outline-variant': '#3E4947',
+        'dark-inverse-surface': '#E0E3E1',
+        'dark-inverse-on-surface': '#2D3130',
+        'dark-inverse-primary': '#006A63',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Lato:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="../rtos-landing/RtosLanding.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="../rtos-landing/RtosLanding.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1">Overview</a>
+            <a href="../rtos-scheduling/RtosScheduling.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+            <a href="../rtos-interrupts/RtosInterrupts.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Interrupts</a>
+            <a href="../rtos-sync-ipc/RtosSyncIpc.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+            <a href="../rtos-memory/RtosMemory.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+            <a href="../rtos-multicore/RtosMulticore.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;curriculum&#39;).scrollIntoView({behavior:&#39;smooth&#39;})" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Start learning free</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section: Editorial Thesis + Live RTOS Logic Analyzer -->
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+            <!-- Left Column -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg pt-gutter-sm">
+              <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant">
+                <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                <span class="font-mono text-label-sm text-light-on-surface-variant">RTOS · Cortex-M &amp; RISC-V</span>
+              </div>
+
+              <!-- COMPONENT: typography-display -->
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Real-time systems, from ISR to scheduler. Mapped.</h1>
+
+              <!-- COMPONENT: typography-body -->
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Master deterministic scheduling, interrupt latency budgets, and lock-free synchronization through live timing traces and register-level walkthroughs built for embedded firmware engineers.</p>
+
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;curriculum&#39;).scrollIntoView({behavior:&#39;smooth&#39;})" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span data-design-text-token="label-lg">Explore curriculum</span>
+                </button>
+
+                <!-- COMPONENT: button-secondary -->
+                <a data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="../rtos-scheduling/RtosScheduling.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <span data-design-text-token="label-lg">Open Scheduler Lab</span>
+                </a>
+              </div>
+
+              <!-- Target Architectures Strip -->
+              <div class="pt-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                <span class="font-mono text-label-sm text-light-on-surface-variant">Kernel concepts verified against</span>
+                <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-md text-light-on-surface">
+                  <span>FreeRTOS</span>
+                  <span class="text-light-outline-variant">/</span>
+                  <span>Zephyr</span>
+                  <span class="text-light-outline-variant">/</span>
+                  <span>Azure ThreadX</span>
+                  <span class="text-light-outline-variant">/</span>
+                  <span>ARM Cortex-M4F</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Live Logic Analyzer & Scheduler Sandbox -->
+            <div id="scheduler-lab" class="lg:col-span-7 flex flex-col gap-gutter-lg">
+              <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary bg-light-surface-variant px-gutter-sm py-0.5 rounded-sm tabular-nums">Trace · 014</span>
+                    <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Live RTOS Logic Analyzer</h2>
+                  </div>
+
+                  <!-- Policy Tabs -->
+                  <div role="tablist" aria-label="Scheduler policy" class="inline-flex p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant gap-gutter-xs">
+                    <button role="tab" id="policy-preemptive" aria-selected="true" type="button" onclick="setPolicy(&#39;preemptive&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm">Preemptive</span>
+                    </button>
+                    <button role="tab" id="policy-roundrobin" aria-selected="false" type="button" onclick="setPolicy(&#39;roundrobin&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">
+                      <span data-design-text-token="label-sm">Round-Robin</span>
+                    </button>
+                    <button role="tab" id="policy-cooperative" aria-selected="false" type="button" onclick="setPolicy(&#39;cooperative&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">
+                      <span data-design-text-token="label-sm">Cooperative</span>
+                    </button>
+                  </div>
+                </header>
+
+                <!-- Telemetry Readout Strip -->
+                <div class="grid grid-cols-3 gap-gutter-sm">
+                  <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs flex flex-col">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant">IRQ Wakeup</span>
+                    <span id="metric-wakeup" class="font-mono text-mono-md text-light-primary font-bold tabular-nums">1.42 µs</span>
+                  </div>
+                  <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs flex flex-col">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant">CPU Active</span>
+                    <span id="metric-cpu" class="font-mono text-mono-md text-light-on-surface font-bold tabular-nums">88%</span>
+                  </div>
+                  <div class="bg-light-surface-container-low border border-light-outline-variant rounded-sm px-gutter-sm py-gutter-xs flex flex-col">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant">Ctx Switches</span>
+                    <span id="metric-switches" class="font-mono text-mono-md text-light-on-surface font-bold tabular-nums">4</span>
+                  </div>
+                </div>
+
+                <!-- Interactive Logic-Analyzer Timeline -->
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+                  <div class="grid grid-cols-12 items-center gap-gutter-sm">
+                    <span class="col-span-4 sm:col-span-3 font-mono text-label-sm text-light-on-surface-variant">Channel</span>
+                    <div class="col-span-8 sm:col-span-9 flex items-center justify-between font-mono text-label-sm text-light-on-surface-variant tabular-nums">
+                      <span>0ms</span>
+                      <span>2ms</span>
+                      <span>4ms</span>
+                      <span>6ms</span>
+                      <span>8ms</span>
+                    </div>
+                  </div>
+
+                  <div id="timeline-tracks" class="flex flex-col gap-gutter-xs relative">
+                    <!-- Rendered dynamically by JS -->
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="w-2 h-2 rounded-full bg-light-primary"></span>
+                      <span id="latency-badge" class="font-mono text-label-sm text-light-primary tabular-nums">ISR → Task_Motor wakeup: 1.42 µs</span>
+                    </div>
+                    <div class="flex items-center gap-gutter-xs">
+                      <button type="button" onclick="togglePlayTrace()" id="play-trace-btn" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true" id="play-trace-icon">play_arrow</span>
+                        <span id="play-trace-label">Run</span>
+                      </button>
+
+                      <!-- COMPONENT: button-with-icon -->
+                      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="toggleIrq()" id="irq-btn" class="inline-flex items-center justify-center gap-gutter-xs h-8 px-gutter-sm rounded bg-light-secondary text-light-on-secondary font-label text-label-lg transition-colors duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span>
+                        <span data-design-text-token="label-lg" id="irq-btn-label">Clear CAN_RX IRQ</span>
+                      </button>
+
+                      <!-- COMPONENT: button-icon -->
+                      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="resetTrace()" aria-label="Reset timing trace" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="trace-explanation" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  In preemptive mode, <span class="font-mono text-mono-md text-light-on-surface">CAN_RX_ISR</span> sets the semaphore and triggers <span class="font-mono text-mono-md text-light-on-surface">PendSV</span>, immediately preempting <span class="font-mono text-mono-md text-light-on-surface">Task_Telemetry (P2)</span> to run <span class="font-mono text-mono-md text-light-on-surface">Task_Motor (P3)</span>.
+                </p>
+              </article>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Sequenced Curriculum Map -->
+      <section id="curriculum" class="bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Pick your path</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">Choose where to start</h2>
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter curriculum by track">
+              <button type="button" onclick="filterModules(&#39;all&#39;, this)" aria-pressed="true" class="track-chip px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change">All tracks</button>
+              <button type="button" onclick="filterModules(&#39;scheduling&#39;, this)" aria-pressed="false" class="track-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change hover:border-light-primary">Scheduling</button>
+              <button type="button" onclick="filterModules(&#39;sync&#39;, this)" aria-pressed="false" class="track-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change hover:border-light-primary">Synchronization</button>
+              <button type="button" onclick="filterModules(&#39;hardware&#39;, this)" aria-pressed="false" class="track-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change hover:border-light-primary">Interrupts &amp; Memory</button>
+            </div>
+          </div>
+
+          <!-- Curriculum Grid -->
+          <div id="curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Module 1 -> Track 01 Scheduling -->
+            <a href="../rtos-scheduling/RtosScheduling.html" data-track="scheduling" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 01 · Scheduling</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Deterministic Scheduling</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">schedule</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ Rate-monotonic analysis (RMA)</li>
+                  <li>+ Task state machine &amp; TCB lists</li>
+                  <li>+ Interactive 16ms tick simulator</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">8 modules · 34 lessons · 6 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+
+            <!-- Module 2 -> Track 02 Interrupts -->
+            <a href="../rtos-interrupts/RtosInterrupts.html" data-track="hardware" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 02 · Hardware</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Interrupts &amp; Context Switching</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">memory</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ 30-cycle PendSV &amp; PSP stack frame</li>
+                  <li>+ NVIC priorities &amp; tail-chaining</li>
+                  <li>+ Deferred FromISR visualizer</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">6 modules · 28 lessons · 5 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+
+            <!-- Module 3 -> Track 03 Sync & IPC -->
+            <a href="../rtos-sync-ipc/RtosSyncIpc.html" data-track="sync" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 03 · Synchronization</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Mutexes &amp; Priority Inheritance</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">lock</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ Priority inversion audit</li>
+                  <li>+ Binary, counting &amp; recursive locks</li>
+                  <li>+ Blocked wait-queue state machine</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">7 modules · 31 lessons · 4 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+
+            <!-- Module 4 -> Track 04 Memory -->
+            <a href="../rtos-memory/RtosMemory.html" data-track="hardware" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 04 · Memory</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Static Memory &amp; Stack Safety</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">shield</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ MPU region partitioning</li>
+                  <li>+ Stack watermark &amp; canary traps</li>
+                  <li>+ Deterministic pool allocators</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">5 modules · 22 lessons · 4 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+
+            <!-- Module 5 -> Track 05 Sync & IPC -->
+            <a href="../rtos-sync-ipc/RtosSyncIpc.html#ipc-visualizer" data-track="sync" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 05 · IPC</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Queues &amp; Message Buffers</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">hub</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ Circular xQueue ring buffers</li>
+                  <li>+ Length-prefixed xMessageBuffer</li>
+                  <li>+ Copy-by-value &amp; SPSC streams</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">6 modules · 25 lessons · 3 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+
+            <!-- Module 6 -> Track 06 Multi-Core -->
+            <a href="../rtos-multicore/RtosMulticore.html" data-track="scheduling" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="module-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm transition-colors duration-state-change hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">Track 06 · Multi-Core</span>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">AMP &amp; SMP Real-Time Kernels</h3>
+                  </div>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">developer_board</span>
+                </header>
+                <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+                  <li>+ Spinlocks &amp; cache coherency</li>
+                  <li>+ Inter-processor interrupts (IPI)</li>
+                  <li>+ Hard real-time core pinning</li>
+                </ul>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">5 modules · 19 lessons · 3 free</span>
+                <span class="font-mono text-label-sm text-light-primary font-bold">Open lab →</span>
+              </footer>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="../rtos-landing/RtosLanding.html" class="text-light-primary font-bold">Overview</a>
+          <a href="../rtos-scheduling/RtosScheduling.html" class="hover:text-light-on-surface">Scheduling</a>
+          <a href="../rtos-interrupts/RtosInterrupts.html" class="hover:text-light-on-surface">Interrupts</a>
+          <a href="../rtos-sync-ipc/RtosSyncIpc.html" class="hover:text-light-on-surface">Sync &amp; IPC</a>
+          <a href="../rtos-memory/RtosMemory.html" class="hover:text-light-on-surface">Memory</a>
+          <a href="../rtos-multicore/RtosMulticore.html" class="hover:text-light-on-surface">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Live Preemptive Scheduler & ISR Simulator
+    let currentPolicy = 'preemptive';
+    let irqInjected = true;
+    let playheadPos = 0;
+    let playTimer = null;
+
+    function togglePlayTrace() {
+      const icon = document.getElementById('play-trace-icon');
+      const label = document.getElementById('play-trace-label');
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        icon.textContent = 'play_arrow';
+        label.textContent = 'Run';
+      } else {
+        icon.textContent = 'pause';
+        label.textContent = 'Pause';
+        playTimer = setInterval(() => {
+          playheadPos = (playheadPos + 4) % 100;
+          renderTimeline();
+        }, 140);
+      }
+    }
+
+    function setPolicy(policy) {
+      currentPolicy = policy;
+      ['preemptive', 'roundrobin', 'cooperative'].forEach(p => {
+        const btn = document.getElementById(`policy-${p}`);
+        if (p === policy) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change';
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface';
+        }
+      });
+      renderTimeline();
+    }
+
+    function toggleIrq() {
+      irqInjected = !irqInjected;
+      document.getElementById('irq-btn-label').textContent = irqInjected ? 'Clear CAN_RX IRQ' : 'Inject CAN_RX IRQ';
+      renderTimeline();
+    }
+
+    function resetTrace() {
+      if (playTimer) togglePlayTrace();
+      playheadPos = 0;
+      currentPolicy = 'preemptive';
+      irqInjected = true;
+      document.getElementById('irq-btn-label').textContent = 'Clear CAN_RX IRQ';
+      setPolicy('preemptive');
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-tracks');
+      const badge = document.getElementById('latency-badge');
+      const exp = document.getElementById('trace-explanation');
+      const mWakeup = document.getElementById('metric-wakeup');
+      const mCpu = document.getElementById('metric-cpu');
+      const mSwitches = document.getElementById('metric-switches');
+
+      let motorBlocks = [];
+      let telemBlocks = [];
+      let idleBlocks = [];
+
+      if (!irqInjected) {
+        telemBlocks = [{ start: 0, width: 62, label: 'RUN', color: 'bg-light-primary-container text-light-on-primary-container' }];
+        idleBlocks = [{ start: 62, width: 38, label: 'WFI', color: 'bg-light-surface-container-high text-light-on-surface-variant' }];
+      } else if (currentPolicy === 'preemptive') {
+        motorBlocks = [{ start: 32, width: 31, label: 'RUN', color: 'bg-light-primary text-light-on-primary' }];
+        telemBlocks = [
+          { start: 0, width: 25, label: 'RUN', color: 'bg-light-primary-container text-light-on-primary-container' },
+          { start: 63, width: 25, label: 'RESUME', color: 'bg-light-primary-container text-light-on-primary-container' }
+        ];
+        idleBlocks = [{ start: 88, width: 12, label: 'WFI', color: 'bg-light-surface-container-high text-light-on-surface-variant' }];
+      } else if (currentPolicy === 'roundrobin') {
+        motorBlocks = [
+          { start: 32, width: 16, label: 'SLICE 1', color: 'bg-light-primary text-light-on-primary' },
+          { start: 64, width: 15, label: 'SLICE 2', color: 'bg-light-primary text-light-on-primary' }
+        ];
+        telemBlocks = [
+          { start: 0, width: 25, label: 'RUN', color: 'bg-light-primary-container text-light-on-primary-container' },
+          { start: 48, width: 16, label: 'SLICE 1', color: 'bg-light-primary-container text-light-on-primary-container' },
+          { start: 79, width: 14, label: 'SLICE 2', color: 'bg-light-primary-container text-light-on-primary-container' }
+        ];
+        idleBlocks = [{ start: 93, width: 7, label: 'WFI', color: 'bg-light-surface-container-high text-light-on-surface-variant' }];
+      } else {
+        motorBlocks = [{ start: 62, width: 31, label: 'DELAYED', color: 'bg-light-primary text-light-on-primary' }];
+        telemBlocks = [
+          { start: 0, width: 25, label: 'RUN', color: 'bg-light-primary-container text-light-on-primary-container' },
+          { start: 32, width: 30, label: 'UNYIELDED', color: 'bg-light-primary-container text-light-on-primary-container' }
+        ];
+        idleBlocks = [{ start: 93, width: 7, label: 'WFI', color: 'bg-light-surface-container-high text-light-on-surface-variant' }];
+      }
+
+      const tracks = [
+        { name: 'CAN_RX ISR', blocks: irqInjected ? [{ start: 25, width: 7, label: 'IRQ', color: 'bg-light-secondary text-light-on-secondary' }] : [] },
+        { name: 'Task_Motor (P3)', blocks: motorBlocks },
+        { name: 'Task_Telem (P2)', blocks: telemBlocks },
+        { name: 'Task_Idle (P0)', blocks: idleBlocks }
+      ];
+
+      container.innerHTML = tracks.map(t => `
+        <div class="grid grid-cols-12 items-center gap-gutter-sm">
+          <span class="col-span-4 sm:col-span-3 font-mono text-label-sm text-light-on-surface truncate">${t.name}</span>
+          <div class="col-span-8 sm:col-span-9 h-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm relative overflow-hidden">
+            <div class="absolute inset-0 grid grid-cols-4 pointer-events-none">
+              <div class="border-r border-light-outline-variant opacity-40"></div>
+              <div class="border-r border-light-outline-variant opacity-40"></div>
+              <div class="border-r border-light-outline-variant opacity-40"></div>
+              <div></div>
+            </div>
+            ${t.blocks.map(b => `<div class="absolute top-1 bottom-1 rounded-sm ${b.color} flex items-center justify-center font-mono text-label-sm overflow-hidden" style="left:${b.start}%;width:${b.width}%"><span>${b.label}</span></div>`).join('')}
+            ${playTimer ? `<div class="absolute top-0 bottom-0 w-0.5 bg-light-secondary pointer-events-none" style="left:${playheadPos}%"></div>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      if (!irqInjected) {
+        badge.textContent = 'No IRQ active · Task_Telem runs to completion';
+        badge.className = 'font-mono text-label-sm text-light-on-surface-variant tabular-nums';
+        mWakeup.textContent = '—';
+        mCpu.textContent = '62%';
+        mSwitches.textContent = '1';
+        exp.textContent = 'Without an external CAN_RX interrupt, Task_Telemetry (P2) runs until it yields, then Task_Idle (P0) enters WFI sleep.';
+      } else if (currentPolicy === 'preemptive') {
+        badge.textContent = 'ISR → Task_Motor wakeup: 1.42 µs (bounded)';
+        badge.className = 'font-mono text-label-sm text-light-primary tabular-nums';
+        mWakeup.textContent = '1.42 µs';
+        mCpu.textContent = '88%';
+        mSwitches.textContent = '4';
+        exp.textContent = 'In preemptive mode, CAN_RX_ISR posts the semaphore and triggers PendSV, immediately preempting Task_Telemetry (P2) to run Task_Motor (P3).';
+      } else if (currentPolicy === 'roundrobin') {
+        badge.textContent = 'Time-sliced 1.2ms quanta · 6 context switches';
+        badge.className = 'font-mono text-label-sm text-light-primary tabular-nums';
+        mWakeup.textContent = '1.42 µs';
+        mCpu.textContent = '93%';
+        mSwitches.textContent = '6';
+        exp.textContent = 'In round-robin mode with equal-priority ready tasks, SysTick rotates execution every quantum, trading extra context switches for fairness.';
+      } else {
+        badge.textContent = 'ISR → Task_Motor wakeup: 2.48 ms (delayed until yield)';
+        badge.className = 'font-mono text-label-sm text-light-secondary tabular-nums';
+        mWakeup.textContent = '2.48 ms';
+        mCpu.textContent = '93%';
+        mSwitches.textContent = '3';
+        exp.textContent = 'In cooperative mode, Task_Motor (P3) stays Ready while Task_Telemetry (P2) finishes its slice—introducing unbounded jitter.';
+      }
+    }
+
+    // 2. Curriculum Track Filter
+    function filterModules(track, btn) {
+      document.querySelectorAll('.track-chip').forEach(c => {
+        c.setAttribute('aria-pressed', 'false');
+        c.className = 'track-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-mono text-label-sm transition-colors duration-state-change hover:border-light-primary';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'track-chip px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change';
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        if (track === 'all' || card.dataset.track === track) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    renderTimeline();
+  </script>
+
+
+</body></html>

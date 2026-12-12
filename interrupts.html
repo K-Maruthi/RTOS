@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TickZero — Track 02: Interrupts & Context Switching</title>
+  <meta name="description" content="Step through a Cortex-M PendSV context switch, NVIC nesting and tail-chaining, and safe deferred ISR handling with FromISR APIs.">
+  <meta name="theme-color" content="#005C55">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('tickzero.theme');
+        if (theme && theme !== 'default') document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="index.html" aria-label="TickZero home" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H9L11 8L14 16L16 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span class="font-headline text-headline-md text-light-on-surface">tickzero</span>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">v2.4</span>
+          </a>
+
+          <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="index.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Overview</a>
+            <a href="scheduling.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Scheduling</a>
+            <a href="interrupts.html" aria-current="page" class="font-label text-label-lg transition-colors duration-state-change text-light-primary border-b-2 border-light-primary py-1">Interrupts</a>
+            <a href="module-03-synchronization.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Sync &amp; IPC</a>
+            <a href="memory.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Memory</a>
+            <a href="multicore.html" class="font-label text-label-lg transition-colors duration-state-change text-light-on-surface-variant hover:text-light-on-surface">Multi-Core</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+        <div class="relative">
+          <button id="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Change color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">palette</span>
+          </button>
+          <div id="theme-menu" class="hidden absolute right-0 top-full mt-gutter-sm w-72 max-w-[calc(100vw-48px)] rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-sm shadow-lg z-40">
+            <p class="px-gutter-sm pt-gutter-xs pb-gutter-sm font-mono text-label-sm text-light-on-surface-variant">Color theme</p>
+            <div class="flex flex-col gap-gutter-xs" role="group" aria-label="Color theme">
+              <button type="button" data-theme-choice="default" aria-pressed="true" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F7FAF8"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#005C55"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FE932C"></span>
+                  </span>
+                  <span>Signal Teal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary " aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="editorial" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#F8F3E9"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#1E3A8A"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#B3261E"></span>
+                  </span>
+                  <span>Datasheet Editorial</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="terminal" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0B0B0C"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFA028"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#EDEAE2"></span>
+                  </span>
+                  <span>High-Contrast Terminal</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="oscilloscope" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0E1318"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#2DD4C6"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#FFAD1F"></span>
+                  </span>
+                  <span>Logic Analyzer Dark</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+              <button type="button" data-theme-choice="pcb" aria-pressed="false" class="theme-choice">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#0A2E24"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#D9A05B"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-light-outline-variant" style="background:#E9EFE4"></span>
+                  </span>
+                  <span>PCB Soldermask</span>
+                </span>
+                <span class="material-symbols-outlined theme-check text-[18px] text-light-primary hidden" aria-hidden="true">check</span>
+              </button>
+            </div>
+          </div>
+        </div>
+          <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span>Sign in</span>
+          </button>
+
+          <a href="index.html#curriculum" class="max-sm:hidden inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"><span>All tracks</span></a>
+
+          <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="nav-toggle-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="mobile-nav-panel hidden md:hidden">
+        <nav aria-label="Mobile" class="flex flex-col gap-gutter-xs">
+          <a href="index.html" class="mobile-nav-link">Overview<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="scheduling.html" class="mobile-nav-link">Scheduling<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="interrupts.html" class="mobile-nav-link" aria-current="page">Interrupts<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="module-03-synchronization.html" class="mobile-nav-link">Sync &amp; IPC<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="memory.html" class="mobile-nav-link">Memory<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <a href="multicore.html" class="mobile-nav-link">Multi-Core<span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
+          <div class="pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant flex items-center gap-gutter-sm">
+            <a href="index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+              <span>All tracks</span>
+            </a>
+            <button type="button" data-local-notice="Sign-in is not part of this local build yet - every lab runs offline in your browser." class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span>Sign in</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 page-enter">
+<!-- Track Header -->
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <a href="index.html" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm text-light-primary hover:underline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span>Overview</span>
+            </a>
+            <span class="font-mono text-label-sm text-light-outline-variant">/</span>
+            <span class="font-mono text-label-sm text-light-on-surface-variant">Track 02 · Hardware &amp; Interrupts</span>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Interrupts &amp; Context Switching</h1>
+              <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">Step through a 30-cycle ARM Cortex-M4 PendSV switch on the Process Stack (PSP), then inspect NVIC nesting, tail-chaining, and safe FromISR deferral.</p>
+            </div>
+            <span class="font-mono text-label-sm text-light-primary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-gutter-xs rounded-sm self-start md:self-auto">6 modules · 28 lessons</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Step-by-Step Context Switch Anatomy -->
+      <section id="context-switch" class="border-b border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Interactive anatomy · ARM Cortex-M4</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">What happens inside a 30-cycle context switch</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Step through the four hardware and PendSV stages to see how the CPU transitions from <span class="font-mono text-mono-md text-light-on-surface">Task_A</span> to <span class="font-mono text-mono-md text-light-on-surface">Task_B</span> without corrupting a single register.</p>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span id="ctx-cycles" class="font-mono text-label-sm text-light-on-surface bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-xs rounded-sm tabular-nums">Step 2 of 4 · 12 cycles</span>
+              <button type="button" onclick="nextCtxStep()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                <span>Next stage</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Stage Step Selector -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm" role="tablist" aria-label="Context switch stages">
+            <button type="button" onclick="setCtxStep(0)" id="ctx-tab-0" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">01 · Trigger</span>
+              <span class="font-title text-title-md text-light-on-surface">SysTick &amp; PendSV</span>
+            </button>
+            <button type="button" onclick="setCtxStep(1)" id="ctx-tab-1" class="text-left p-gutter-md rounded-md border border-light-primary bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change shadow-sm">
+              <span class="font-mono text-label-sm text-light-primary tabular-nums">02 · Hardware</span>
+              <span class="font-title text-title-md text-light-on-surface">Auto-Stack (R0–R3)</span>
+            </button>
+            <button type="button" onclick="setCtxStep(2)" id="ctx-tab-2" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">03 · Software</span>
+              <span class="font-title text-title-md text-light-on-surface">Save R4–R11 &amp; PSP</span>
+            </button>
+            <button type="button" onclick="setCtxStep(3)" id="ctx-tab-3" class="text-left p-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-gutter-xs transition-colors duration-state-change hover:border-light-primary">
+              <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">04 · Restore</span>
+              <span class="font-title text-title-md text-light-on-surface">Load TCB_B &amp; EXC_RETURN</span>
+            </button>
+          </div>
+
+          <!-- Visual Stack & Explanation Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm">
+            <!-- Left: Stack Frame Visualizer -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-label-sm text-light-on-surface">Process Stack (PSP) Frame</span>
+                <span id="ctx-sp-label" class="font-mono text-label-sm text-light-primary tabular-nums">PSP → 0x2000_1F60</span>
+              </div>
+              <div id="ctx-stack-grid" class="grid grid-cols-2 gap-gutter-xs">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Right: Explanation & Register Assembly -->
+            <div class="lg:col-span-7 flex flex-col justify-between gap-gutter-md border-t lg:border-t-0 lg:border-l border-light-outline-variant pt-gutter-md lg:pt-0 lg:pl-gutter-lg">
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 id="ctx-title" class="font-headline text-headline-md text-light-on-surface">2. Hardware auto-stacks caller-saved registers</h3>
+                <p id="ctx-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">On exception entry, the Cortex-M4 hardware core automatically pushes 8 words (xPSR, PC, LR, R12, R3, R2, R1, R0) onto Task_A&#39;s Process Stack (PSP) in parallel with fetching the PendSV vector.</p>
+              </div>
+
+              <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                <div class="flex items-center justify-between mb-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-inverse-primary">Kernel execution</span>
+                  <span id="ctx-mode-badge" class="font-mono text-label-sm text-light-inverse-on-surface">Exception Entry · Hardware</span>
+                </div>
+                <pre id="ctx-code" class="font-mono text-mono-md text-light-inverse-on-surface overflow-x-auto">// Automatic hardware push to PSP (32 bytes):
+// [xPSR, PC, LR, R12, R3, R2, R1, R0]</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interrupt Service Routine Visualizer -->
+      <section id="isr-visualizer" class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-mono text-label-sm text-light-primary">Hardware boundary · NVIC &amp; Deferred ISRs</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">Interrupt Service Routine Visualizer</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">Inspect how hardware interrupts preempt RTOS tasks on the Main Stack (<span class="font-mono text-mono-md text-light-on-surface">MSP</span>), chain nested IRQs, and safely wake blocked tasks via <span class="font-mono text-mono-md text-light-on-surface">FromISR</span> primitives.</p>
+            </div>
+
+            <!-- Scenario Selector -->
+            <div role="tablist" aria-label="ISR scenario" class="inline-flex p-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant gap-gutter-xs self-start md:self-auto">
+              <button type="button" role="tab" id="isr-tab-deferred" aria-selected="true" onclick="setIsrScenario(&#39;deferred&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary font-mono text-label-sm transition-colors duration-state-change">Deferred Task Notify</button>
+              <button type="button" role="tab" id="isr-tab-nested" aria-selected="false" onclick="setIsrScenario(&#39;nested&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Nested Tail-Chain</button>
+              <button type="button" role="tab" id="isr-tab-antipattern" aria-selected="false" onclick="setIsrScenario(&#39;antipattern&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant font-mono text-label-sm transition-colors duration-state-change hover:text-light-on-surface">Heavy ISR Anti-Pattern</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Left: NVIC & Stack Mode Inspector -->
+            <article class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-mono text-label-sm text-light-secondary bg-light-surface-container-low border border-light-outline-variant px-gutter-sm py-0.5 rounded-sm">NVIC</span>
+                    <h3 class="font-title text-title-md text-light-on-surface">CPU Mode &amp; Vector State</h3>
+                  </div>
+                  <span id="isr-verdict-pill" class="font-mono text-label-sm text-success font-bold">1.42 µs · Safe</span>
+                </header>
+
+                <!-- Register Telemetry Grid -->
+                <div id="isr-registers" class="grid grid-cols-2 gap-gutter-xs">
+                  <!-- Populated by JS -->
+                </div>
+
+                <!-- Cycle Breakdown -->
+                <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                  <span class="font-mono text-label-sm text-light-on-surface-variant">Interrupt latency breakdown</span>
+                  <div id="isr-cycles-bar" class="flex items-center gap-1 h-6">
+                    <!-- Populated by JS -->
+                  </div>
+                  <span id="isr-cycles-caption" class="font-mono text-label-sm text-light-on-surface tabular-nums">12 cyc Entry + 18 cyc Notify + 12 cyc Exit = 42 cyc</span>
+                </div>
+              </div>
+
+              <p id="isr-left-note" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant">
+                ISRs execute in <span class="font-mono text-mono-md text-light-on-surface">Handler Mode</span> using the dedicated <span class="font-mono text-mono-md text-light-on-surface">MSP</span>, keeping task stacks isolated from interrupt nesting depth.
+              </p>
+            </article>
+
+            <!-- Right: Execution Flow & FromISR Kernel Code -->
+            <article class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm h-full">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface">ISR-to-Task Execution Flow</h3>
+                  <span id="isr-flow-badge" class="font-mono text-label-sm text-light-primary tabular-nums">xHigherPriorityTaskWoken = pdTRUE</span>
+                </header>
+
+                <!-- Multi-layer Execution Flow Timeline -->
+                <div id="isr-flow-tracks" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+                  <!-- Populated by JS -->
+                </div>
+
+                <!-- Kernel C Snippet -->
+                <div class="bg-light-inverse-surface text-light-inverse-on-surface rounded p-gutter-md">
+                  <div class="flex items-center justify-between mb-gutter-xs">
+                    <span class="font-mono text-label-sm text-light-inverse-primary">ISR Handler</span>
+                    <span id="isr-code-tag" class="font-mono text-label-sm text-light-inverse-on-surface">Non-blocking FromISR</span>
+                  </div>
+                  <pre id="isr-code-block" class="font-mono text-mono-md text-light-inverse-on-surface overflow-x-auto"></pre>
+                </div>
+              </div>
+
+              <p id="isr-right-desc" class="font-body text-body-md text-light-on-surface-variant pt-gutter-xs border-t border-light-outline-variant"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track Progression Strip -->
+      <section class="bg-light-surface-container-low">
+        <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="scheduling.html" class="font-mono text-label-sm text-light-on-surface-variant hover:text-light-on-surface">← Track 01: Scheduling &amp; Task Lifecycle</a>
+          <a href="module-03-synchronization.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span>Next: Module 03 - Synchronization</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-[1200px] mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-headline text-title-md text-light-on-surface">tickzero</span>
+          <span class="font-mono text-label-sm text-light-on-surface-variant">· Built for embedded firmware engineers</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md sm:gap-gutter-lg font-mono text-label-sm text-light-on-surface-variant">
+          <a href="index.html" class="hover:text-light-on-surface transition-colors duration-state-change">Overview</a>
+          <a href="scheduling.html" class="hover:text-light-on-surface transition-colors duration-state-change">Scheduling</a>
+          <a href="interrupts.html" aria-current="page" class="text-light-primary font-bold">Interrupts</a>
+          <a href="module-03-synchronization.html" class="hover:text-light-on-surface transition-colors duration-state-change">Sync &amp; IPC</a>
+          <a href="memory.html" class="hover:text-light-on-surface transition-colors duration-state-change">Memory</a>
+          <a href="multicore.html" class="hover:text-light-on-surface transition-colors duration-state-change">Multi-Core</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/pages/interrupts.js"></script>
+</body>
+</html>
