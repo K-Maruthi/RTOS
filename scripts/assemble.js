@@ -95,11 +95,6 @@ const LINK_MAP = {
 
 const CTA_CLASSES =
   'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2';
-const SECONDARY_CLASSES =
-  'inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2';
-
-const SIGN_IN_NOTICE =
-  'Sign-in is not part of this local build yet - every lab runs offline in your browser.';
 
 const THEMES = [
   { id: 'default', name: 'Signal Teal', colors: ['#F7FAF8', '#005C55', '#FE932C'] },
@@ -185,10 +180,6 @@ ${desktopLinks}
 
         <div class="flex items-center gap-gutter-sm">
 ${buildThemeMenu()}
-          <button type="button" data-local-notice="${SIGN_IN_NOTICE}" class="max-sm:hidden ${SECONDARY_CLASSES}">
-            <span>Sign in</span>
-          </button>
-
 ${primaryCta}
 
           <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -204,9 +195,6 @@ ${mobileLinks}
             <a href="index.html#curriculum" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
               <span>All tracks</span>
             </a>
-            <button type="button" data-local-notice="${SIGN_IN_NOTICE}" class="${SECONDARY_CLASSES}">
-              <span>Sign in</span>
-            </button>
           </div>
         </nav>
       </div>

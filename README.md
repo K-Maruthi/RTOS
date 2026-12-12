@@ -105,7 +105,7 @@ npm run build:css
 │   │   └── site.css            # Compiled Tailwind (do not edit by hand)
 │   ├── fonts/                  # Self-hosted Space Grotesk, Lato, Space Mono, Material Symbols
 │   ├── js/
-│   │   ├── site.js             # Shared behavior (mobile nav, theme picker, local-build notices)
+│   │   ├── site.js             # Shared behavior (mobile nav, theme picker)
 │   │   ├── lesson.js           # Quiz reveal + code copy
 │   │   ├── pages/              # One interactive-widget script per lab page
 │   │   └── widgets/            # Reusable lesson widgets (deadline grapher, jitter, IPC flow...)
@@ -158,7 +158,5 @@ picker (`scripts/assemble.js` holds the original generator markup).
 ## Notes
 
 - Fully offline: no CDN, no external font requests, no analytics.
-- The "Sign in" control is a placeholder in this local build and shows a notice
-  instead of opening an account flow.
 - `design/` contains the original mockups. `scripts/assemble.js` was the
   migration that produced the pages; the root pages are now the source of truth.

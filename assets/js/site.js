@@ -28,30 +28,6 @@
     });
   }
 
-  // Small toast for notices that only apply to the local, account-free build.
-  let toastTimer = null;
-
-  function showToast(message) {
-    let toast = document.getElementById('site-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'site-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      toast.className =
-        'pointer-events-none fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-32px)] rounded-md bg-light-inverse-surface px-gutter-md py-gutter-sm font-mono text-label-sm text-light-inverse-on-surface shadow-lg transition-opacity duration-surface-enter';
-      document.body.appendChild(toast);
-    }
-    toast.textContent = message;
-    toast.classList.remove('opacity-0');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 3800);
-  }
-
-  document.querySelectorAll('[data-local-notice]').forEach((el) => {
-    el.addEventListener('click', () => showToast(el.getAttribute('data-local-notice')));
-  });
-
   // ------------------------------------------------------------------
   // Theme picker. The saved theme is applied before first paint by a
   // small inline script in each page's <head>.
