@@ -331,26 +331,89 @@ NVIC_SetPriority(TIM2_IRQn,   3);   // urgent control loop - NO RTOS calls allow
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. An ISR at NVIC priority 3 with configMAX_SYSCALL_INTERRUPT_PRIORITY = 5 may:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Never call any RTOS API (answer B) - it runs in the unmasked band above kernel control.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-0" value="0" class="quiz-radio">
+          <span>It must never call any RTOS API.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-0" value="1" class="quiz-radio">
+          <span>It may call any FromISR API.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-0" value="2" class="quiz-radio">
+          <span>It may call only xQueueSend.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-0" value="3" class="quiz-radio">
+          <span>It may call APIs if interrupts are disabled.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An NVIC priority numerically above configMAX_SYSCALL_INTERRUPT_PRIORITY (more urgent) is outside the range the kernel can mask. Calling an RTOS API there breaks kernel critical sections.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. On a 4-bit-priority MCU, logical priority 5 is stored in the register as:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">0x50 (answer B) - high bits only.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-1" value="0" class="quiz-radio">
+          <span>0x55</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-1" value="1" class="quiz-radio">
+          <span>0xF0</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-1" value="2" class="quiz-radio">
+          <span>0x50</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-1" value="3" class="quiz-radio">
+          <span>0x05</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">On a 4-bit-priority part, the implemented bits sit in the upper nibble of the 8-bit priority register. Logical priority 5 becomes 0x50.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. The classic symptom of an API-calling ISR violating the threshold:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Delayed, "random" kernel corruption elsewhere (answer B) - which is why configASSERT is non-negotiable in development.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-2" value="0" class="quiz-radio">
+          <span>Delayed, seemingly random kernel corruption elsewhere.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-2" value="1" class="quiz-radio">
+          <span>An immediate compile error.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-2" value="2" class="quiz-radio">
+          <span>The ISR runs twice as fast.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-5-2" value="3" class="quiz-radio">
+          <span>The NVIC lowers the priority automatically.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An API call above the syscall ceiling can corrupt kernel state while a critical section is active. The symptom often appears later and somewhere unrelated, which is why configASSERT matters.</p>
+        </div>
       </div>
     </div>
   </section>

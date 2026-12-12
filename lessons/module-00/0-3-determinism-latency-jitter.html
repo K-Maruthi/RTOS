@@ -220,7 +220,7 @@
           <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">Three words, defined precisely</h2>
         </div>
-        <div class="lesson-prose"><p>They are related but not interchangeable - and interviewers love the difference.</p></div>
+        <div class="lesson-prose"><p>They are related but not interchangeable. The distinction matters when you specify latency, measure jitter, or explain why a system that feels fast can still miss a deadline.</p></div>
       </section>
 
 <figure class="flex flex-col gap-gutter-sm">
@@ -285,6 +285,22 @@
         <div class="lesson-prose"><p>Toggle a GPIO at entry and exit and read it on an oscilloscope; count cycles with the Cortex-M <code>DWT</code> cycle counter; or record a trace and analyze the distribution offline (Module 09 goes deeper). One number is never enough: you want min, mean, <strong>max</strong> and a histogram.</p></div>
       </section>
 
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: reading a jitter sample</h2>
+        </div>
+        <div class="lesson-prose"><p>A task should be released every 10 ms. You measure five periods: 10.02, 9.98, 10.05, 10.01 and 10.34 ms.</p>
+<ol>
+  <li>Minimum period = 9.98 ms.</li>
+  <li>Maximum period = 10.34 ms.</li>
+  <li>Mean = (10.02 + 9.98 + 10.05 + 10.01 + 10.34) / 5 = 10.08 ms.</li>
+  <li>Peak-to-peak jitter = 10.34 - 9.98 = 0.36 ms.</li>
+  <li>Worst error from the ideal period = 10.34 - 10.00 = 0.34 ms.</li>
+</ol>
+<p>The mean looks excellent, but the single 10.34 ms sample is the one that matters: a controller tuned for a 10.1 ms budget would fail. This is why the summary must include max and a distribution, not just an average.</p></div>
+      </section>
+
 <section id="jitter-widget" class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <div class="flex items-center gap-gutter-sm">
@@ -310,25 +326,67 @@
     <span id="jitter-load-value" class="w-10 text-right tabular-nums">30%</span>
   </label>
 
-  <p class="font-body text-body-md text-light-on-surface-variant">Each dot is one task release; the faint lines are the ideal release instants. The RTOS band stays tight as load rises; the GPOS spread explodes.</p>
+  <p class="font-body text-body-md text-light-on-surface-variant">One illustrative scenario: both systems run the same periodic workload, and load is the share of CPU consumed by other work. At low load the RTOS scheduler's bounded preemption keeps releases close to schedule; on a GPOS, fairness, background work and long kernel paths widen the spread. Real results depend on workload, kernel configuration, drivers and hardware - and an RTOS helps only when priorities, blocking and interrupt latency are designed correctly. A continuously ready high-priority task can still starve lower-priority work.</p>
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Which matters more for a 10 kHz control loop: average or max response?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Max. The worst case defines correctness - a loop that is usually fast but occasionally late is a broken loop.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-0" value="0" class="quiz-radio">
+          <span>Average response, because it reflects typical behaviour.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-0" value="1" class="quiz-radio">
+          <span>Neither; only the median matters.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-0" value="2" class="quiz-radio">
+          <span>Average response, provided the maximum stays under 100 ms.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-0" value="3" class="quiz-radio">
+          <span>Max response, because the worst case defines correctness.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A control loop must meet every deadline, not most of them. A good average with an occasional late sample is still a broken loop.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Name three jitter sources.</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Any three of: interrupts, cache effects, scheduling decisions, bus/DMA contention, compiler behavior.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-1" value="0" class="quiz-radio">
+          <span>Mutex ownership, queue length and semaphore count.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-1" value="1" class="quiz-radio">
+          <span>Interrupt interference, cache effects and bus/DMA contention.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-1" value="2" class="quiz-radio">
+          <span>Tick rate, task priority and stack size.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-3-1" value="3" class="quiz-radio">
+          <span>Source file size, compiler version and linker script.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Jitter comes from timing variation around releases and completions. Interrupts, caches and shared buses all change how long a path takes even when the source code is identical.</p>
+        </div>
       </div>
     </div>
   </section>

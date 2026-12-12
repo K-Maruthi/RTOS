@@ -145,15 +145,15 @@ call_main:
           items: [
             {
               q: 'What two values does a Cortex-M read from the start of the vector table at reset?',
-              a: 'The initial main stack pointer and the Reset_Handler address (answer B).'
+              a: 'The initial main stack pointer and the Reset_Handler address.'
             },
             {
               q: 'Why must vTaskStartScheduler() never return?',
-              a: 'Because it switches to the first task and the scheduler owns the CPU from then on; returning means idle/timer creation failed (answer C).'
+              a: 'Because it switches to the first task and the scheduler owns the CPU from then on; returning means idle/timer creation failed.'
             },
             {
               q: 'Code before the scheduler may not call vTaskDelay() because:',
-              a: 'The tick and scheduler are not running yet (answer A).'
+              a: 'The tick and scheduler are not running yet.'
             }
           ]
         }
@@ -290,15 +290,15 @@ __ISB();`
           items: [
             {
               q: 'SCB->VTOR exists to:',
-              a: 'Tell the core where the active vector table starts, enabling relocation (answer B).'
+              a: 'Tell the core where the active vector table starts, enabling relocation.'
             },
             {
               q: 'The cleanest way to bind FreeRTOS handlers to CMSIS vector names is:',
-              a: 'Macro mapping in FreeRTOSConfig.h (answer A).'
+              a: 'Macro mapping in FreeRTOSConfig.h.'
             },
             {
               q: 'A bootloader jumps to an application without the app setting VTOR. The likely result is:',
-              a: 'Interrupts still use the bootloader table and may vector to the wrong handler (answer C).'
+              a: 'Interrupts still use the bootloader table and may vector to the wrong handler.'
             }
           ]
         }
@@ -406,15 +406,15 @@ StartSchedulerOnThisCore();    // join the shared kernel (SMP)`
           items: [
             {
               q: 'In an SMP bring-up, the second core should be released:',
-              a: 'After the master has initialised shared kernel state and published a barrier (answer B).'
+              a: 'After the master has initialised shared kernel state and published a barrier.'
             },
             {
               q: 'Which state is commonly per-core and must be initialised separately?',
-              a: 'VTOR, MSP, FPU/cache/MPU configuration (answer C).'
+              a: 'VTOR, MSP, FPU/cache/MPU configuration.'
             },
             {
               q: 'AMP differs from SMP mainly because:',
-              a: 'Each core runs its own kernel and ready list, cooperating through shared memory/IPIs (answer A).'
+              a: 'Each core runs its own kernel and ready list, cooperating through shared memory/IPIs.'
             }
           ]
         }
@@ -546,15 +546,15 @@ ALARM ControlAlarm {
           items: [
             {
               q: 'In AUTOSAR OS, a task that is not in the configuration:',
-              a: 'Cannot exist at runtime - there is no runtime task-creation API (answer B).'
+              a: 'Cannot exist at runtime - there is no runtime task-creation API.'
             },
             {
               q: 'Which scalability class adds timing protection only?',
-              a: 'SC2 (answer B).'
+              a: 'SC2.'
             },
             {
               q: 'RTA-OS is best described as:',
-              a: 'A commercially supported, certified AUTOSAR OS with qualified MCU/compiler ports (answer C).'
+              a: 'A commercially supported, certified AUTOSAR OS with qualified MCU/compiler ports.'
             }
           ]
         }
@@ -695,15 +695,15 @@ const OsAlarmCfgType Os_AlarmCfg[OS_ALARM_COUNT] = {
           items: [
             {
               q: 'Which object drives a task activation at a fixed time/cycle?',
-              a: 'An alarm attached to a counter (answer B).'
+              a: 'An alarm attached to a counter.'
             },
             {
               q: 'Category 1 ISRs are:',
-              a: 'Fast handlers that must not call OS APIs (answer A).'
+              a: 'Fast handlers that must not call OS APIs.'
             },
             {
               q: 'A qualified configuration generator guarantees:',
-              a: 'Correct transformation of a valid configuration - not that the configuration is functionally correct (answer C).'
+              a: 'Correct transformation of a valid configuration - not that the configuration is functionally correct.'
             }
           ]
         }
@@ -834,15 +834,15 @@ const OsAlarmCfgType Os_AlarmCfg[OS_ALARM_COUNT] = {
           items: [
             {
               q: 'Which budget catches a task that is activated far too often?',
-              a: 'The inter-arrival time budget (answer B).'
+              a: 'The inter-arrival time budget.'
             },
             {
               q: 'A trusted function exists to:',
-              a: 'Let an unprivileged OS-Application request validated privileged work through the OS (answer C).'
+              a: 'Let an unprivileged OS-Application request validated privileged work through the OS.'
             },
             {
               q: 'The safest ProtectionHook is:',
-              a: 'Short, non-blocking and tested on target (answer A).'
+              a: 'Short, non-blocking and tested on target.'
             }
           ]
         }
@@ -989,15 +989,15 @@ SECTIONS {
           items: [
             {
               q: 'A vendor-qualified OS port is qualified for:',
-              a: 'A specific core/compiler combination and version, with a documented safety argument (answer B).'
+              a: 'A specific core/compiler combination and version, with a documented safety argument.'
             },
             {
               q: 'Changing the compiler optimisation level after qualification:',
-              a: 'Invalidates the qualification evidence and requires re-validation (answer C).'
+              a: 'Invalidates the qualification evidence and requires re-validation.'
             },
             {
               q: 'The vector table address and alignment belong in:',
-              a: 'The linker/scatter file and startup code, verified against the core requirements (answer A).'
+              a: 'The linker/scatter file and startup code, verified against the core requirements.'
             }
           ]
         }
@@ -1103,15 +1103,15 @@ SECTIONS {
           items: [
             {
               q: 'An ASIL D OS certificate proves:',
-              a: 'The kernel component was developed to ASIL D - not that your ECU meets its safety goals (answer B).'
+              a: 'The kernel component was developed to ASIL D - not that your ECU meets its safety goals.'
             },
             {
               q: 'AUTOSAR SchM is responsible for:',
-              a: 'Schedule management and exclusive-area coordination built on OS mechanisms (answer A).'
+              a: 'Schedule management and exclusive-area coordination built on OS mechanisms.'
             },
             {
               q: 'Multicore interference matters because:',
-              a: 'Shared caches, buses and memory make WCET depend on other cores, so bounds must be measured (answer C).'
+              a: 'Shared caches, buses and memory make WCET depend on other cores, so bounds must be measured.'
             }
           ]
         }

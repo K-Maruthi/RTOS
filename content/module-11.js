@@ -147,15 +147,15 @@ bool rb_pop(RingBuf_t *rb, uint8_t *out) {               // consumer side
           items: [
             {
               q: 'The core failure of volatile-only "lock-free" code is:',
-              a: 'It prevents compiler caching but not CPU reordering or multicore invisibility (answer B) - synchronization is about ordering and visibility, which volatile never promised.'
+              a: 'It prevents compiler caching but not CPU reordering or multicore invisibility - synchronization is about ordering and visibility, which volatile never promised.'
             },
             {
               q: 'The SPSC ring sacrifices one slot because:',
-              a: 'head == tail must unambiguously mean "empty", so full is declared one early (answer B).'
+              a: 'head == tail must unambiguously mean "empty", so full is declared one early.'
             },
             {
               q: 'ABA is prevented by:',
-              a: 'Tagged pointers - a version counter bundled into the CAS (answer B).'
+              a: 'Tagged pointers - a version counter bundled into the CAS.'
             }
           ]
         }
@@ -250,15 +250,15 @@ vTaskCoreAffinitySet(xCommsTask,  (1 << 0) | (1 << 1));   // or NULL = any`
           items: [
             {
               q: 'taskENTER_CRITICAL on core 0 of an SMP system:',
-              a: 'Masks interrupts on core 0 only - the other core still runs (answer B) - cross-core data still needs real mutual exclusion.'
+              a: 'Masks interrupts on core 0 only - the other core still runs - cross-core data still needs real mutual exclusion.'
             },
             {
               q: 'Two cores slow down while writing <em>different</em> variables. Likely cause:',
-              a: 'False sharing - both variables share one cache line (answer B). Pad to cache-line boundaries.'
+              a: 'False sharing - both variables share one cache line. Pad to cache-line boundaries.'
             },
             {
               q: 'A control system needing hard isolation between a certified and an uncertified component should prefer:',
-              a: 'AMP - separate kernels per core (answer B): isolation is an architecture property, not a configuration.'
+              a: 'AMP - separate kernels per core: isolation is an architecture property, not a configuration.'
             }
           ]
         }
@@ -374,15 +374,15 @@ xTaskCreateRestricted(&xSensorTaskDef, NULL);`
           items: [
             {
               q: 'An MPU region of 8 KB must:',
-              a: 'Start at an 8 KB-aligned address (answer B) - base alignment equals region size.'
+              a: 'Start at an 8 KB-aligned address - base alignment equals region size.'
             },
             {
               q: 'A restricted task calling xQueueSend works via:',
-              a: 'An SVC trap that escalates privilege for the kernel call, then drops it (answer B).'
+              a: 'An SVC trap that escalates privilege for the kernel call, then drops it.'
             },
             {
               q: 'Compared to an MMU, the MPU lacks:',
-              a: 'Virtual address translation and demand paging (answer B).'
+              a: 'Virtual address translation and demand paging.'
             }
           ]
         }
@@ -500,15 +500,15 @@ xTaskCreateRestricted(&xSensorTaskDef, NULL);`
           items: [
             {
               q: 'HI tasks carry two WCET estimates because:',
-              a: 'Cheap evidence suffices normally; expensive pessimistic evidence is reserved for when the optimistic model fails (answer B).'
+              a: 'Cheap evidence suffices normally; expensive pessimistic evidence is reserved for when the optimistic model fails.'
             },
             {
               q: 'The mode-switch trigger is:',
-              a: 'Any HI-criticality task exceeding its C(LO) (answer B).'
+              a: 'Any HI-criticality task exceeding its C(LO).'
             },
             {
               q: 'In HI mode, LO tasks are:',
-              a: 'Degraded, suspended or dropped to guarantee HI tasks under C(HI) (answer B) - graceful degradation with a formal guarantee.'
+              a: 'Degraded, suspended or dropped to guarantee HI tasks under C(HI) - graceful degradation with a formal guarantee.'
             }
           ]
         }
@@ -625,15 +625,15 @@ void vApplicationTickHook(void) {
           items: [
             {
               q: 'A server with Qs = 3 ms, Ts = 12 ms has bandwidth:',
-              a: '0.25 - 25% of CPU (answer B) - Us = Qs/Ts.'
+              a: '0.25 - 25% of CPU - Us = Qs/Ts.'
             },
             {
               q: "When a CBS server's budget exhausts mid-execution:",
-              a: 'Deadline postponed by Ts and budget refilled - capping its share (answer B).'
+              a: 'Deadline postponed by Ts and budget refilled - capping its share.'
             },
             {
               q: 'Temporal isolation means:',
-              a: 'One task’s overrun cannot consume another task’s guaranteed CPU share (answer B) - spatial isolation is the MPU’s job.'
+              a: 'One task’s overrun cannot consume another task’s guaranteed CPU share - spatial isolation is the MPU’s job.'
             }
           ]
         }
@@ -764,15 +764,15 @@ void vApplicationTickHook(void) {
           items: [
             {
               q: 'In CAN arbitration, the winning message is:',
-              a: 'The lowest ID - non-destructively, in bounded time (answer B).'
+              a: 'The lowest ID - non-destructively, in bounded time.'
             },
             {
               q: '802.1Qbv provides deterministic latency by:',
-              a: 'Gate Control Lists granting traffic classes exclusive, synchronized time windows (answer B).'
+              a: 'Gate Control Lists granting traffic classes exclusive, synchronized time windows.'
             },
             {
               q: 'A correct end-to-end latency bound is:',
-              a: 'The sum of worst-case latencies of every stage, including every queue (answer B).'
+              a: 'The sum of worst-case latencies of every stage, including every queue.'
             }
           ]
         }
@@ -904,15 +904,15 @@ int tz_crypto_sign(uint8_t *msg, size_t len, uint8_t *sig) __cmse_nonsecure_entr
           items: [
             {
               q: 'The root of trust consists of:',
-              a: 'Immutable ROM code plus the vendor key hash fused in OTP (answer B) - everything else is verified by it.'
+              a: 'Immutable ROM code plus the vendor key hash fused in OTP - everything else is verified by it.'
             },
             {
               q: 'Non-Secure code reaches Secure services via:',
-              a: 'NSC veneers - designated entries beginning with the SG instruction (answer B).'
+              a: 'NSC veneers - designated entries beginning with the SG instruction.'
             },
             {
               q: 'Anti-rollback is enforced by:',
-              a: 'A monotonic version counter in fuses/secure storage, checked at boot (answer B) - signatures prove authenticity, only the counter proves freshness.'
+              a: 'A monotonic version counter in fuses/secure storage, checked at boot - signatures prove authenticity, only the counter proves freshness.'
             }
           ]
         }
@@ -1011,15 +1011,15 @@ set_cpu_frequency(f);                                  // respect transition lat
           items: [
             {
               q: 'Halving CPU frequency roughly:',
-              a: 'Cuts dynamic power ~8× but doubles execution time → ~4× energy saving, before leakage (answer B) - and below the critical frequency, leakage reverses the win.'
+              a: 'Cuts dynamic power ~8× but doubles execution time → ~4× energy saving, before leakage - and below the critical frequency, leakage reverses the win.'
             },
             {
               q: 'Race-to-halt beats slow-and-steady when:',
-              a: 'Leakage is high relative to dynamic power and sleep states are deep (answer B).'
+              a: 'Leakage is high relative to dynamic power and sleep states are deep.'
             },
             {
               q: 'A safe DVFS governor must:',
-              a: 'Keep the task set schedulable with margin and respect transition costs (answer B).'
+              a: 'Keep the task set schedulable with margin and respect transition costs.'
             }
           ]
         }

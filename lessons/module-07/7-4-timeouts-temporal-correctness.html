@@ -331,26 +331,89 @@ for (;;) {
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. xTaskCheckForTimeOut’s key service is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Deducting elapsed time from a remaining budget, correctly across tick overflow (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-0" value="0" class="quiz-radio">
+          <span>Restarting a timeout from zero.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-0" value="1" class="quiz-radio">
+          <span>Converting ticks to milliseconds.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-0" value="2" class="quiz-radio">
+          <span>Cancelling all blocked tasks.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-0" value="3" class="quiz-radio">
+          <span>Deducting elapsed time from a remaining budget across tick overflow.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">xTaskCheckForTimeOut adjusts the remaining timeout by the time already spent waiting, and handles tick-counter wraparound correctly. That prevents a loop from restarting the full timeout each pass.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. vTaskDelay vs vTaskDelayUntil for a 10 ms control loop:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">vTaskDelay lets the task’s execution time stretch the period; vTaskDelayUntil pins releases to an absolute schedule (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-1" value="0" class="quiz-radio">
+          <span>vTaskDelayUntil requires a hardware timer.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-1" value="1" class="quiz-radio">
+          <span>vTaskDelay lets execution time stretch the period; vTaskDelayUntil pins an absolute schedule.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-1" value="2" class="quiz-radio">
+          <span>vTaskDelay is absolute; vTaskDelayUntil is relative.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-1" value="3" class="quiz-radio">
+          <span>Both produce identical periods.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A 10 ms loop that takes 3 ms of work becomes 13 ms with vTaskDelay. vTaskDelayUntil releases against the previous wake time, so the period stays 10 ms as long as the work fits.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. A blocking call with portMAX_DELAY expresses the claim:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">"It is correct to wait forever - the event is guaranteed" (answer B) - a claim to make deliberately.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-2" value="0" class="quiz-radio">
+          <span>"The task should never wake."</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-2" value="1" class="quiz-radio">
+          <span>"The timeout is one tick."</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-2" value="2" class="quiz-radio">
+          <span>"The event is optional."</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-4-2" value="3" class="quiz-radio">
+          <span>"The event is guaranteed to arrive eventually."</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">portMAX_DELAY means wait without a timeout. It encodes a design claim that the event is guaranteed; if that claim is wrong, the task can block forever.</p>
+        </div>
       </div>
     </div>
   </section>

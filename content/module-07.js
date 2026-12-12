@@ -136,15 +136,15 @@ void vSetup(void) {
           items: [
             {
               q: 'Where do software timer callbacks execute?',
-              a: 'In the timer service (daemon) task (answer B) - which is why callbacks share one context and must obey its constraints.'
+              a: 'In the timer service (daemon) task - which is why callbacks share one context and must obey its constraints.'
             },
             {
               q: 'xTimerStart returns pdFAIL when:',
-              a: 'The timer command queue stayed full for the specified block time (answer B) - timer commands are queued messages to the daemon.'
+              a: 'The timer command queue stayed full for the specified block time - timer commands are queued messages to the daemon.'
             },
             {
               q: 'Timer callbacks fire late under CPU load. First thing to check:',
-              a: 'The daemon task’s priority relative to application tasks (answer B).'
+              a: 'The daemon task’s priority relative to application tasks.'
             }
           ]
         }
@@ -253,15 +253,15 @@ void vSetup(void) {
           items: [
             {
               q: 'A debounce timeout ("act 50 ms after the LAST bounce") uses:',
-              a: 'A one-shot timer reset on every bounce (answer B) - reset pushes the expiry forward; it only fires when bouncing stops.'
+              a: 'A one-shot timer reset on every bounce - reset pushes the expiry forward; it only fires when bouncing stops.'
             },
             {
               q: 'A timer callback calls xSemaphoreTake with portMAX_DELAY and the semaphore is held. Consequence:',
-              a: 'The entire daemon task blocks - all timers and pended functions stall (answer B).'
+              a: 'The entire daemon task blocks - all timers and pended functions stall.'
             },
             {
               q: 'You need exactly 20 kHz sampling. Correct tool:',
-              a: 'A hardware timer ISR (answer B) - software timers carry task-level jitter.'
+              a: 'A hardware timer ISR - software timers carry task-level jitter.'
             }
           ]
         }
@@ -380,15 +380,15 @@ void vSetup(void) {
           items: [
             {
               q: 'Tickless idle saves power by:',
-              a: 'Suppressing tick interrupts and sleeping until the next scheduled wakeup (answer B).'
+              a: 'Suppressing tick interrupts and sleeping until the next scheduled wakeup.'
             },
             {
               q: 'configEXPECTED_IDLE_TIME_BEFORE_SLEEP exists because:',
-              a: 'Sleep entry/exit overhead can exceed the energy saved on short sleeps (answer B).'
+              a: 'Sleep entry/exit overhead can exceed the energy saved on short sleeps.'
             },
             {
               q: 'After enabling tickless, a task with a 2 s delay never wakes. Most likely cause:',
-              a: 'Its wake interrupt is not configured as a sleep wake source (answer B) - the classic tickless field bug.'
+              a: 'Its wake interrupt is not configured as a sleep wake source - the classic tickless field bug.'
             }
           ]
         }
@@ -517,15 +517,15 @@ for (;;) {
           items: [
             {
               q: 'xTaskCheckForTimeOut’s key service is:',
-              a: 'Deducting elapsed time from a remaining budget, correctly across tick overflow (answer B).'
+              a: 'Deducting elapsed time from a remaining budget, correctly across tick overflow.'
             },
             {
               q: 'vTaskDelay vs vTaskDelayUntil for a 10 ms control loop:',
-              a: 'vTaskDelay lets the task’s execution time stretch the period; vTaskDelayUntil pins releases to an absolute schedule (answer B).'
+              a: 'vTaskDelay lets the task’s execution time stretch the period; vTaskDelayUntil pins releases to an absolute schedule.'
             },
             {
               q: 'A blocking call with portMAX_DELAY expresses the claim:',
-              a: '"It is correct to wait forever - the event is guaranteed" (answer B) - a claim to make deliberately.'
+              a: '"It is correct to wait forever - the event is guaranteed" - a claim to make deliberately.'
             }
           ]
         }

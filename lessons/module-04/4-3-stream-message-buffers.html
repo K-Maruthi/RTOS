@@ -355,26 +355,89 @@ xMessageBufferSend(mb, cmd, strlen(cmd) + 1, timeout);
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. You receive variable-length AT commands from a modem ISR. Best tool:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Message buffer (answer B) - boundaries preserved, ISR-safe, single reader.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-0" value="0" class="quiz-radio">
+          <span>Stream buffer</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-0" value="1" class="quiz-radio">
+          <span>Counting semaphore</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-0" value="2" class="quiz-radio">
+          <span>Event group</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-0" value="3" class="quiz-radio">
+          <span>Message buffer</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A message buffer preserves message boundaries for variable-length records and is ISR-safe. A stream buffer would merge the bytes and lose command boundaries.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. The trigger level in a stream buffer controls:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The minimum bytes available before a blocked reader wakes (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-1" value="0" class="quiz-radio">
+          <span>The timeout for each read.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-1" value="1" class="quiz-radio">
+          <span>The minimum bytes available before a blocked reader wakes.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-1" value="2" class="quiz-radio">
+          <span>The maximum bytes the buffer can hold.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-1" value="3" class="quiz-radio">
+          <span>The number of writers allowed.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The trigger level controls wake-up behaviour: a blocked reader waits until at least that many bytes are available, reducing wake-ups for small arrivals.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Two tasks reading the same stream buffer:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Violates the design contract and can silently corrupt the stream (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-2" value="0" class="quiz-radio">
+          <span>It is supported and load-balances bytes.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-2" value="1" class="quiz-radio">
+          <span>It automatically duplicates every byte.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-2" value="2" class="quiz-radio">
+          <span>It converts the stream into a message buffer.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-3-2" value="3" class="quiz-radio">
+          <span>It violates the single-reader contract and can corrupt the stream.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Stream and message buffers are designed for one reader. Two readers race for the same bytes and can split or lose a message.</p>
+        </div>
       </div>
     </div>
   </section>

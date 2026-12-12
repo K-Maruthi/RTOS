@@ -299,26 +299,89 @@ void vSetup(void) {
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. MISRA-C:2012 Directive 4.12 says:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Dynamic memory allocation shall not be used (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-0" value="0" class="quiz-radio">
+          <span>All memory must be dynamically allocated.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-0" value="1" class="quiz-radio">
+          <span>Only heap_4 may be used.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-0" value="2" class="quiz-radio">
+          <span>Every task must have a 1 KB stack.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-0" value="3" class="quiz-radio">
+          <span>Dynamic memory allocation shall not be used.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">MISRA-C:2012 Directive 4.12 discourages dynamic allocation because allocation failure, fragmentation and lifetime are hard to bound in safety-related systems.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. An advantage unique to static creation:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Object creation cannot fail at runtime (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-1" value="0" class="quiz-radio">
+          <span>It avoids the need for priorities.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-1" value="1" class="quiz-radio">
+          <span>Object creation cannot fail at runtime.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-1" value="2" class="quiz-radio">
+          <span>It uses less flash than dynamic allocation.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-1" value="3" class="quiz-radio">
+          <span>It supports automatic deletion.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Static objects are reserved at link time, so there is no runtime allocator that can fail. Creation is deterministic and the memory cost is visible in the map file.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. A common production compromise is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Creating all objects at startup and never deleting them (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-2" value="0" class="quiz-radio">
+          <span>Allocate and free on every loop iteration.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-2" value="1" class="quiz-radio">
+          <span>Use malloc directly instead of pvPortMalloc.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-2" value="2" class="quiz-radio">
+          <span>Disable the idle task.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-1-2" value="3" class="quiz-radio">
+          <span>Create all objects at startup and never delete them.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Startup-only creation gives deterministic memory without steady-state fragmentation. It is a common compromise when full static creation is impractical.</p>
+        </div>
       </div>
     </div>
   </section>

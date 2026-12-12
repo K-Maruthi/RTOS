@@ -89,8 +89,19 @@ module.exports = {
         },
         {
           type: 'prose',
+          title: 'Worked example: one slow pass',
+          html: `<p>Suppose the loop runs <code>service_display()</code> (40 ms), then <code>read_sensors()</code> (5 ms), then <code>poll_buttons()</code> (2 ms). A button press that lands just after the poll waits for the rest of the pass:</p>
+<ol>
+  <li>Display refresh: 40 ms, running total 40 ms.</li>
+  <li>Sensor read: 5 ms, running total 45 ms.</li>
+  <li>Button poll: 2 ms, running total 47 ms.</li>
+</ol>
+<p>The press is not noticed until the next poll, so the worst-case button latency is about <strong>45 ms</strong> - not because the button code is slow, but because it shares a timeline with the display. An RTOS cannot make the display faster; it lets the button task preempt the display when responsiveness matters.</p>`
+        },
+        {
+          type: 'prose',
           title: 'What a kernel gives you',
-          html: `<p>An RTOS kernel provides six services. Memorize them now - the rest of the course is a deep dive into each one.</p>`
+          html: `<p>An RTOS kernel provides six services. We will meet them repeatedly; each later module takes one of them deeper rather than asking you to memorize the list up front.</p>`
         },
         {
           type: 'visual',
@@ -107,7 +118,7 @@ module.exports = {
         {
           type: 'prose',
           title: 'What an OS costs',
-          html: `<p>The FreeRTOS kernel costs roughly <strong>6–12 KB of flash</strong>, a few hundred bytes of RAM plus a stack per task, and around <strong>1–2% of the CPU</strong> for the tick interrupt.</p>
+          html: `<p>As a rough starting point, an ARM Cortex-M build of FreeRTOS with a typical feature set uses on the order of <strong>6-12 KB of flash</strong>, a few hundred bytes of kernel RAM plus a stack per task, and roughly <strong>1-2% of the CPU</strong> for a 1 kHz tick. Treat these as planning estimates, not guarantees: the real numbers depend on the port, compiler and optimisation level, enabled features, heap scheme, tick rate, clock speed and how much time the application spends in critical sections.</p>
 <p>That is a real price on a 32 KB MCU - and it is never magic. The kernel earns its keep by making concurrency explicit and timing analyzable.</p>`
         },
         {
@@ -323,7 +334,7 @@ module.exports = {
         {
           type: 'prose',
           title: 'Three words, defined precisely',
-          html: `<p>They are related but not interchangeable - and interviewers love the difference.</p>`
+          html: `<p>They are related but not interchangeable. The distinction matters when you specify latency, measure jitter, or explain why a system that feels fast can still miss a deadline.</p>`
         },
         {
           type: 'visual',
@@ -377,6 +388,19 @@ module.exports = {
           html: `<p>Toggle a GPIO at entry and exit and read it on an oscilloscope; count cycles with the Cortex-M <code>DWT</code> cycle counter; or record a trace and analyze the distribution offline (Module 09 goes deeper). One number is never enough: you want min, mean, <strong>max</strong> and a histogram.</p>`
         },
         {
+          type: 'prose',
+          title: 'Worked example: reading a jitter sample',
+          html: `<p>A task should be released every 10 ms. You measure five periods: 10.02, 9.98, 10.05, 10.01 and 10.34 ms.</p>
+<ol>
+  <li>Minimum period = 9.98 ms.</li>
+  <li>Maximum period = 10.34 ms.</li>
+  <li>Mean = (10.02 + 9.98 + 10.05 + 10.01 + 10.34) / 5 = 10.08 ms.</li>
+  <li>Peak-to-peak jitter = 10.34 - 9.98 = 0.36 ms.</li>
+  <li>Worst error from the ideal period = 10.34 - 10.00 = 0.34 ms.</li>
+</ol>
+<p>The mean looks excellent, but the single 10.34 ms sample is the one that matters: a controller tuned for a 10.1 ms budget would fail. This is why the summary must include max and a distribution, not just an average.</p>`
+        },
+        {
           type: 'widget',
           id: 'jitter-widget',
           title: 'Jitter Visualizer',
@@ -398,7 +422,7 @@ module.exports = {
     <span id="jitter-load-value" class="w-10 text-right tabular-nums">30%</span>
   </label>
 
-  <p class="font-body text-body-md text-light-on-surface-variant">Each dot is one task release; the faint lines are the ideal release instants. The RTOS band stays tight as load rises; the GPOS spread explodes.</p>
+  <p class="font-body text-body-md text-light-on-surface-variant">One illustrative scenario: both systems run the same periodic workload, and load is the share of CPU consumed by other work. At low load the RTOS scheduler's bounded preemption keeps releases close to schedule; on a GPOS, fairness, background work and long kernel paths widen the spread. Real results depend on workload, kernel configuration, drivers and hardware - and an RTOS helps only when priorities, blocking and interrupt latency are designed correctly. A continuously ready high-priority task can still starve lower-priority work.</p>
 </div>`
         },
         {

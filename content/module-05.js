@@ -104,15 +104,15 @@ module.exports = {
           items: [
             {
               q: 'Which registers are pushed automatically on exception entry?',
-              a: 'xPSR, PC, LR, R12 and R0–R3 (answer B). R4–R11 are saved by software only if needed - part of a context switch.'
+              a: 'xPSR, PC, LR, R12 and R0–R3. R4–R11 are saved by software only if needed - part of a context switch.'
             },
             {
               q: 'On Cortex-M, the most urgent NVIC priority is:',
-              a: '0 (answer B).'
+              a: '0.'
             },
             {
               q: 'PendSV is set to the lowest priority so that:',
-              a: 'Context switches never interrupt an ISR (answer B).'
+              a: 'Context switches never interrupt an ISR.'
             }
           ]
         }
@@ -163,6 +163,17 @@ module.exports = {
 }`
         },
         {
+          type: 'prose',
+          title: 'Worked example: budget an ISR',
+          html: `<p>A motor encoder interrupt fires 20,000 times per second. Suppose the handler takes 4 µs to read the counter, clear the flag and notify the control task.</p>
+<ol>
+  <li>CPU time per second = 20,000 × 4 µs = 80,000 µs = 80 ms.</li>
+  <li>That is 80 ms of every 1,000 ms, or <strong>8% of the CPU</strong> - before the control task has done any work.</li>
+  <li>Each run also masks equal-or-lower-priority interrupts for 4 µs. If another ISR has a 10 µs latency budget, one collision with this handler consumes 40% of that budget.</li>
+</ol>
+<p>Now suppose someone adds a <code>printf</code> that takes 60 µs. The handler becomes 64 µs, so the demand is 20,000 × 64 µs = 1.28 s of work per second - more than the CPU can supply, and the system stops keeping up. "Keep it short" is a CPU-budget calculation, and the budget must use the worst-case path, not the typical one.</p>`
+        },
+        {
           type: 'lab',
           tag: 'ISR Flow Visualizer',
           title: 'Compare healthy and heavy ISRs',
@@ -183,15 +194,15 @@ module.exports = {
           items: [
             {
               q: "Why can't an ISR block on a queue?",
-              a: 'Blocking requires task context - an ISR has nothing to suspend (answer B).'
+              a: 'Blocking requires task context - an ISR has nothing to suspend.'
             },
             {
               q: 'Forgetting to clear the interrupt flag typically causes:',
-              a: 'Immediate re-entry - the CPU spins in the ISR forever (answer B).'
+              a: 'Immediate re-entry - the CPU spins in the ISR forever.'
             },
             {
               q: 'Which is acceptable in an ISR?',
-              a: 'xTaskNotifyGiveFromISR (answer C).'
+              a: 'xTaskNotifyGiveFromISR.'
             }
           ]
         }
@@ -217,7 +228,7 @@ module.exports = {
         {
           type: 'prose',
           title: 'The sacred incantation',
-          html: `<p>Every <code>FromISR</code> interaction follows the same three-line protocol. Memorize the <em>shape</em>, understand the <em>why</em>:</p>`
+          html: `<p>Every <code>FromISR</code> interaction follows the same three-line shape. Learn the shape once, then focus on the <em>why</em>:</p>`
         },
         {
           type: 'code',
@@ -284,15 +295,15 @@ portYIELD_FROM_ISR(hp);   // pdTRUE is sticky and that is OK`
           items: [
             {
               q: 'xHigherPriorityTaskWoken is set to pdTRUE when:',
-              a: 'The FromISR call unblocked a task with priority above the interrupted one (answer B).'
+              a: 'The FromISR call unblocked a task with priority above the interrupted one.'
             },
             {
               q: 'When does the actual context switch occur after portYIELD_FROM_ISR?',
-              a: 'At ISR exit, via the lowest-priority PendSV exception (answer B).'
+              a: 'At ISR exit, via the lowest-priority PendSV exception.'
             },
             {
               q: 'Which FromISR call is deferred through the timer daemon task rather than executed directly?',
-              a: 'xEventGroupSetBitsFromISR (answer C) - a notorious gotcha for latency-critical signaling.'
+              a: 'xEventGroupSetBitsFromISR - a notorious gotcha for latency-critical signaling.'
             }
           ]
         }
@@ -408,15 +419,15 @@ portYIELD_FROM_ISR(hp);   // pdTRUE is sticky and that is OK`
           items: [
             {
               q: 'The main benefit of deferred processing is:',
-              a: 'Short ISRs, which means low latency for all other interrupts (answer B).'
+              a: 'Short ISRs, which means low latency for all other interrupts.'
             },
             {
               q: 'The handler task should have:',
-              a: 'One of the highest task priorities (answer C).'
+              a: 'One of the highest task priorities.'
             },
             {
               q: 'A 5 ms function pended to the timer daemon task will:',
-              a: 'Delay every other timer callback and deferred function (answer B).'
+              a: 'Delay every other timer callback and deferred function.'
             }
           ]
         }
@@ -535,15 +546,15 @@ NVIC_SetPriority(TIM2_IRQn,   3);   // urgent control loop - NO RTOS calls allow
           items: [
             {
               q: 'An ISR at NVIC priority 3 with configMAX_SYSCALL_INTERRUPT_PRIORITY = 5 may:',
-              a: 'Never call any RTOS API (answer B) - it runs in the unmasked band above kernel control.'
+              a: 'Never call any RTOS API - it runs in the unmasked band above kernel control.'
             },
             {
               q: 'On a 4-bit-priority MCU, logical priority 5 is stored in the register as:',
-              a: '0x50 (answer B) - high bits only.'
+              a: '0x50 - high bits only.'
             },
             {
               q: 'The classic symptom of an API-calling ISR violating the threshold:',
-              a: 'Delayed, "random" kernel corruption elsewhere (answer B) - which is why configASSERT is non-negotiable in development.'
+              a: 'Delayed, "random" kernel corruption elsewhere - which is why configASSERT is non-negotiable in development.'
             }
           ]
         }

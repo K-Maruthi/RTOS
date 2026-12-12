@@ -308,26 +308,89 @@ size_t free_ever = xPortGetMinimumEverFreeHeapSize(); // the all-time low waterm
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Your system creates all objects at startup and never deletes. Ideal heap:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">heap_1 (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-0" value="0" class="quiz-radio">
+          <span>heap_4</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-0" value="1" class="quiz-radio">
+          <span>heap_5</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-0" value="2" class="quiz-radio">
+          <span>heap_1</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-0" value="3" class="quiz-radio">
+          <span>heap_2</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">heap_1 only allocates and never frees, which exactly matches create-once, never-delete systems. It is the smallest and most deterministic scheme.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. heap_4 improves on heap_2 by:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Merging adjacent free blocks - coalescing (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-1" value="0" class="quiz-radio">
+          <span>Merging adjacent free blocks (coalescing).</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-1" value="1" class="quiz-radio">
+          <span>Supporting multiple memory regions.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-1" value="2" class="quiz-radio">
+          <span>Making allocation O(1).</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-1" value="3" class="quiz-radio">
+          <span>Removing the need for a heap.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">heap_4 adds coalescing, so neighbouring free blocks merge back into larger blocks. That reduces long-term external fragmentation compared with heap_2.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. heap_5's distinguishing feature:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Supporting multiple non-contiguous memory regions (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-2" value="0" class="quiz-radio">
+          <span>Allowing only one allocation.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-2" value="1" class="quiz-radio">
+          <span>Providing a fixed-block pool.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-2" value="2" class="quiz-radio">
+          <span>Supporting multiple non-contiguous memory regions.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-2-2" value="3" class="quiz-radio">
+          <span>Merging adjacent free blocks.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">heap_5 lets the application register several separate memory regions, which is useful when RAM is split across banks or linker sections.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -298,21 +298,63 @@
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Sporadic vs aperiodic?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Sporadic has a minimum inter-arrival bound; aperiodic has none.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-0" value="0" class="quiz-radio">
+          <span>They are identical in real-time analysis.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-0" value="1" class="quiz-radio">
+          <span>Sporadic tasks only run in interrupts.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-0" value="2" class="quiz-radio">
+          <span>Sporadic has a minimum inter-arrival bound; aperiodic has none.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-0" value="3" class="quiz-radio">
+          <span>Sporadic has no bound; aperiodic has a fixed period.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A sporadic task can arrive at any time but not more often than its minimum inter-arrival time, which makes it analyzable. Aperiodic work has no such guarantee.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Polling server budget 2 ms every 10 ms - bandwidth cost?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">20% utilization.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-1" value="0" class="quiz-radio">
+          <span>20%</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-1" value="1" class="quiz-radio">
+          <span>2%</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-1" value="2" class="quiz-radio">
+          <span>10%</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-6-1" value="3" class="quiz-radio">
+          <span>80%</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Server bandwidth is budget divided by period: 2 ms / 10 ms = 0.20, or 20% of the CPU.</p>
+        </div>
       </div>
     </div>
   </section>

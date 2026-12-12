@@ -131,15 +131,15 @@ IDLE        R   0   110`
           items: [
             {
               q: 'The run-time stats counter should be:',
-              a: 'A timer running at least ~10× faster than the tick (answer B).'
+              a: 'A timer running at least ~10× faster than the tick.'
             },
             {
               q: 'In vTaskList output, a stack high-water mark of 6 (words) means:',
-              a: 'The stack came within 6 words of overflowing - resize urgently (answer B).'
+              a: 'The stack came within 6 words of overflowing - resize urgently.'
             },
             {
               q: 'IDLE task at 3% CPU tells you:',
-              a: 'The system is nearly saturated - almost no headroom (answer B).'
+              a: 'The system is nearly saturated - almost no headroom.'
             }
           ]
         }
@@ -247,15 +247,15 @@ t=1020.5µs  CONTEXT SWITCH: parser → logger`
           items: [
             {
               q: 'Trace hooks are:',
-              a: 'Empty macros at kernel event points that a recorder library fills in (answer B).'
+              a: 'Empty macros at kernel event points that a recorder library fills in.'
             },
             {
               q: 'For "capture the seconds before a rare crash," choose:',
-              a: 'Snapshot mode with the buffer dumped from an error hook (answer B).'
+              a: 'Snapshot mode with the buffer dumped from an error hook.'
             },
             {
               q: 'A trace shows your task blocked 8 ms on a mutex held by a task that was itself preempted by medium-priority work. You are looking at:',
-              a: 'Priority inversion (answer B) - and Module 03 has the fix.'
+              a: 'Priority inversion - and Module 03 has the fix.'
             }
           ]
         }
@@ -353,15 +353,15 @@ t=1020.5µs  CONTEXT SWITCH: parser → logger`
           items: [
             {
               q: '"Random crashes at unrelated code locations" most strongly suggests:',
-              a: 'Stack overflow or memory corruption from another task (answer B).'
+              a: 'Stack overflow or memory corruption from another task.'
             },
             {
               q: 'The correct first response to a watchdog reset in the field:',
-              a: 'Capture reset cause, heap minimums, task list and trace buffer before restart (answer B).'
+              a: 'Capture reset cause, heap minimums, task list and trace buffer before restart.'
             },
             {
               q: 'A fix for a race condition should be verified by:',
-              a: 'Stress testing well beyond normal load conditions (answer B) - rare interleavings need pressure to surface.'
+              a: 'Stress testing well beyond normal load conditions - rare interleavings need pressure to surface.'
             }
           ]
         }
@@ -491,15 +491,15 @@ float us = (float)cycles / (SystemCoreClock / 1000000U);`
           items: [
             {
               q: "GPIO-toggle measurement's main advantage:",
-              a: 'Zero instrumentation overhead on the measured code (answer B).'
+              a: 'Zero instrumentation overhead on the measured code.'
             },
             {
               q: 'The DWT cycle counter measures:',
-              a: 'Exact CPU cycles between two reads (answer B).'
+              a: 'Exact CPU cycles between two reads.'
             },
             {
               q: 'Measured maximum execution time in testing is best described as:',
-              a: 'A lower bound on the true WCET - plus whatever your test coverage missed (answer B).'
+              a: 'A lower bound on the true WCET - plus whatever your test coverage missed.'
             }
           ]
         }

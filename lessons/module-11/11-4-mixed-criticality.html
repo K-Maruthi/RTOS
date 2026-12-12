@@ -343,26 +343,89 @@
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. HI tasks carry two WCET estimates because:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Cheap evidence suffices normally; expensive pessimistic evidence is reserved for when the optimistic model fails (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-0" value="0" class="quiz-radio">
+          <span>Cheap evidence normally; pessimistic evidence only when the optimistic model fails.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-0" value="1" class="quiz-radio">
+          <span>One for each CPU core.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-0" value="2" class="quiz-radio">
+          <span>One for interrupts and one for tasks.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-0" value="3" class="quiz-radio">
+          <span>One measured and one guessed.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Mixed-criticality analysis starts with an optimistic WCET and switches to a conservative one only if a high-integrity task overruns. That avoids paying worst-case cost all the time.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. The mode-switch trigger is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Any HI-criticality task exceeding its C(LO) (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-1" value="0" class="quiz-radio">
+          <span>The tick counter overflowing.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-1" value="1" class="quiz-radio">
+          <span>A watchdog reset.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-1" value="2" class="quiz-radio">
+          <span>Any HI-criticality task exceeding its C(LO).</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-1" value="3" class="quiz-radio">
+          <span>Any LO task completing early.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A HI task overrunning its optimistic budget is evidence that the system is in a worse-than-assumed mode. The system then switches to the conservative budgets.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. In HI mode, LO tasks are:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Degraded, suspended or dropped to guarantee HI tasks under C(HI) (answer B) - graceful degradation with a formal guarantee.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-2" value="0" class="quiz-radio">
+          <span>Degraded, suspended or dropped to guarantee HI tasks under C(HI).</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-2" value="1" class="quiz-radio">
+          <span>Raised to HI priority.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-2" value="2" class="quiz-radio">
+          <span>Given more CPU time.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-4-2" value="3" class="quiz-radio">
+          <span>Converted to interrupts.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">HI mode reserves CPU for the certified tasks using their conservative WCETs. LO work is reduced or stopped so the HI guarantees still hold.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -13,7 +13,8 @@ RTOS porting. Everything runs locally in the browser with no backend.
 - 36 interactive widgets across lessons and lab pages
 - 5 switchable themes
 - 83 pages total, all generated locally
-- Final audit: lesson build and Tailwind build pass; 131 internal targets resolve; every widget script and DOM id resolves; sampled pages load with zero console errors
+- 200 multiple-choice self-checks with instant feedback and explanations
+- Final audit: lesson build and Tailwind build pass; 200 quiz choice sets validate; 131 internal targets resolve; every widget script and DOM id resolves; sampled pages load with zero console errors
 
 Scope note: this is a teaching site, not a substitute for vendor documentation.
 It explains AUTOSAR OS/RTA-OS concepts and porting obligations, but does not
@@ -77,9 +78,12 @@ The curriculum is broken into individual, deep-linkable lessons under
 - Module 12 · Boot, Ports & Automotive RTOS (8 lessons)
 
 Each lesson page has objectives, a numbered teaching article, code blocks with
-copy buttons, tables, callouts, an interactive quiz, prev/next navigation and a
-module sidebar. Lessons whose labs already exist link straight to the matching
-widget on the module lab page, so there is one implementation of each lab.
+copy buttons, tables, callouts, multiple-choice self-checks with instant feedback
+and an explanation, prev/next navigation and a module sidebar. Lessons whose labs
+already exist link straight to the matching widget on the module lab page, so
+there is one implementation of each lab. Quiz choices live in
+`content/quiz-choices/`; the build rotates option order and fails if a lesson's
+choice count does not match its questions.
 
 To add or edit lessons, edit `content/module-XX.js` and run:
 
@@ -106,7 +110,7 @@ npm run build:css
 │   ├── fonts/                  # Self-hosted Space Grotesk, Lato, Space Mono, Material Symbols
 │   ├── js/
 │   │   ├── site.js             # Shared behavior (mobile nav, theme picker)
-│   │   ├── lesson.js           # Quiz reveal + code copy
+│   │   ├── lesson.js           # Self-check quizzes + code copy
 │   │   ├── pages/              # One interactive-widget script per lab page
 │   │   └── widgets/            # Reusable lesson widgets (deadline grapher, jitter, IPC flow...)
 │   └── favicon.svg

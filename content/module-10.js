@@ -91,11 +91,11 @@ int main(void) {
           items: [
             {
               q: 'The ISR should contain, at most:',
-              a: 'Flag clear + notify + yield (answer B).'
+              a: 'Flag clear + notify + yield.'
             },
             {
               q: 'Using vTaskSuspend for standby beats polling the mode flag because:',
-              a: 'Suspended tasks consume zero CPU and cannot wake spuriously (answer B).'
+              a: 'Suspended tasks consume zero CPU and cannot wake spuriously.'
             }
           ]
         }
@@ -194,11 +194,11 @@ void vLoggerTask(void *pv) {
           items: [
             {
               q: 'Producers must use zero block time here because:',
-              a: 'A blocked producer misses its own deadlines; dropping is the designed policy (answer B) - R3 is a policy decision, stated in requirements.'
+              a: 'A blocked producer misses its own deadlines; dropping is the designed policy - R3 is a policy decision, stated in requirements.'
             },
             {
               q: 'Logger priority above producers ensures:',
-              a: 'The queue drains promptly and latency stays low (answer B).'
+              a: 'The queue drains promptly and latency stays low.'
             }
           ]
         }
@@ -301,15 +301,15 @@ void vSupervisorTask(void *pv) {   // highest priority of all
           items: [
             {
               q: 'The control task avoids mutexes because:',
-              a: 'With nothing shared, priority inversion against the hardest deadline is impossible (answer B) - the strongest protocol is not needing one.'
+              a: 'With nothing shared, priority inversion against the hardest deadline is impossible - the strongest protocol is not needing one.'
             },
             {
               q: 'The supervisor’s failure action is "stop feeding the watchdog" because:',
-              a: 'Silence triggers a hardware reset with no error-handling path that could itself fail (answer B).'
+              a: 'Silence triggers a hardware reset with no error-handling path that could itself fail.'
             },
             {
               q: 'vTaskDelayUntil is mandatory (R1) because:',
-              a: 'vTaskDelay would add the loop’s execution time to every period - drift (answer B).'
+              a: 'vTaskDelay would add the loop’s execution time to every period - drift.'
             }
           ]
         }
@@ -374,15 +374,15 @@ void vSupervisorTask(void *pv) {   // highest priority of all
           items: [
             {
               q: 'QA’s "display freezes under comms load" most precisely matches bug #:',
-              a: 'Bug 1 - binary semaphore + no inheritance + medium-priority comms = inversion (answer B).'
+              a: 'Bug 1 - binary semaphore + no inheritance + medium-priority comms = inversion.'
             },
             {
               q: '"Crashed once overnight" is the classic signature of:',
-              a: 'Bug 3 - stack overflow on a rare path (6.4), possibly compounded by bug 4’s corruption (answer B). Rare path + hours of uptime = the 6.x signature.'
+              a: 'Bug 3 - stack overflow on a rare path (6.4), possibly compounded by bug 4’s corruption. Rare path + hours of uptime = the 6.x signature.'
             },
             {
               q: 'The correct fix for bug 5:',
-              a: 'Zero block time in the callback, or notify a task to do the work (answer B) - daemon callbacks never block (7.2).'
+              a: 'Zero block time in the callback, or notify a task to do the work - daemon callbacks never block (7.2).'
             }
           ]
         }

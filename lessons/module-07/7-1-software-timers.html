@@ -347,26 +347,89 @@ void vSetup(void) {
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Where do software timer callbacks execute?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">In the timer service (daemon) task (answer B) - which is why callbacks share one context and must obey its constraints.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-0" value="0" class="quiz-radio">
+          <span>In the task that started the timer.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-0" value="1" class="quiz-radio">
+          <span>In a dedicated hardware interrupt.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-0" value="2" class="quiz-radio">
+          <span>In the timer service (daemon) task.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-0" value="3" class="quiz-radio">
+          <span>Inside the tick ISR.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Software timer callbacks run in the timer daemon task, not in the tick ISR. That is why they share one context and must obey task-level blocking rules.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. xTimerStart returns pdFAIL when:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The timer command queue stayed full for the specified block time (answer B) - timer commands are queued messages to the daemon.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-1" value="0" class="quiz-radio">
+          <span>The timer command queue stayed full for the block time.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-1" value="1" class="quiz-radio">
+          <span>The timer was already running.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-1" value="2" class="quiz-radio">
+          <span>The callback returned too slowly.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-1" value="3" class="quiz-radio">
+          <span>The tick rate is too high.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Timer commands are messages to the daemon task. If its queue is full for the requested block time, the command cannot be queued and xTimerStart returns pdFAIL.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Timer callbacks fire late under CPU load. First thing to check:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The daemon task’s priority relative to application tasks (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-2" value="0" class="quiz-radio">
+          <span>The size of the timer handle.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-2" value="1" class="quiz-radio">
+          <span>The number of timers created.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-2" value="2" class="quiz-radio">
+          <span>The daemon task's priority relative to application tasks.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-1-2" value="3" class="quiz-radio">
+          <span>The timer's period.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The daemon is a normal task. If it runs below busy application tasks, callbacks are delayed even when the timer expires on schedule.</p>
+        </div>
       </div>
     </div>
   </section>

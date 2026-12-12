@@ -244,7 +244,8 @@
           <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">Overload behavior</h2>
         </div>
-        <div class="lesson-prose"><p>Under overload, FPS misses deadlines in priority order: low-priority tasks degrade first, critical tasks survive. <strong>Predictable degradation is a safety feature</strong> - compare EDF’s domino effect (Lesson 2.4).</p></div>
+        <div class="lesson-prose"><p>In the simple fixed-priority model - periodic independent tasks, static priorities, no blocking and a sustained overload - the scheduler keeps choosing the highest-priority ready task, so the lowest-priority tasks miss first. <strong>That ordering can be a safety feature</strong> when the priority assignment reflects criticality, because failure is predictable instead of arbitrary.</p>
+<p>It is not a blanket guarantee. A high-priority task can still miss if its own WCET or deadline is wrong, if a lower-priority task blocks it for too long, if work arrives in bursts, or if the priority assignment is poor. "Critical tasks survive" is a property of the design and its assumptions, not of FPS by itself. Compare EDF's domino effect (Lesson 2.4).</p></div>
       </section>
 
 <section class="flex flex-col gap-gutter-md">
@@ -255,16 +256,52 @@
         <div class="lesson-prose"><p>Poor priority assignment silently breaks everything. FPS <em>amplifies</em> design errors rather than hiding them.</p></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: 130% load by the numbers</h2>
+        </div>
+        <div class="lesson-prose"><p>Three tasks, highest priority first: H (C=2, T=5), M (C=3, T=10), L (C=6, T=10). Utilization is 2/5 + 3/10 + 6/10 = 0.40 + 0.30 + 0.60 = <strong>1.30</strong>.</p>
+<ol>
+  <li>H is alone above it: R_H = 2 ms, comfortably below 5 ms.</li>
+  <li>M sees H's releases: R starts at 3, then 3 + ceil(3/5) x 2 = 5; repeating gives 5. M finishes at 5 ms, below 10 ms.</li>
+  <li>L sees both: R starts at 6, then 6 + 1 x 2 + 1 x 3 = 11, then 6 + 3 x 2 + 2 x 3 = 18, then 6 + 4 x 2 + 2 x 3 = 20, and stays at 20.</li>
+  <li>L's response is 20 ms against a 10 ms deadline, so L misses - repeatedly, while H and M continue to meet theirs.</li>
+</ol>
+<p>That is the model's predictable degradation: with this priority order, the low-priority task absorbs the overload. Change the assignment or the criticality assumptions and the conclusion can change, which is why the analysis must be repeated for the actual task set.</p></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="1">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question · <span data-quiz-progress>0 / 1 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. A system at 130% load, FPS, 5 tasks. Which miss first?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The lowest-priority tasks - by design.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-2-0" value="0" class="quiz-radio">
+          <span>All tasks equally, because overload is shared.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-2-0" value="1" class="quiz-radio">
+          <span>Whichever task has the shortest period.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-2-0" value="2" class="quiz-radio">
+          <span>The lowest-priority tasks, under the usual fixed-priority model.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-2-0" value="3" class="quiz-radio">
+          <span>The highest-priority task, because it runs most often.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">In the simple FPS model, higher-priority ready work always wins, so sustained overload consumes the CPU from the bottom of the priority order upward. This is a model, not a blanket guarantee: blocking, wrong WCET estimates, bursts and poor priority assignment can still make a high-priority task miss.</p>
+        </div>
       </div>
     </div>
   </section>

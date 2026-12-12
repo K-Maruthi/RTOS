@@ -324,26 +324,89 @@
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. An ASIL D OS certificate proves:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The kernel component was developed to ASIL D - not that your ECU meets its safety goals (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-0" value="0" class="quiz-radio">
+          <span>Your ECU is certified to ASIL D.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-0" value="1" class="quiz-radio">
+          <span>Your application has no bugs.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-0" value="2" class="quiz-radio">
+          <span>The system needs no further verification.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-0" value="3" class="quiz-radio">
+          <span>The kernel component was developed to ASIL D, not that your ECU meets its safety goals.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A component certificate covers the kernel's development process and evidence. The ECU integrator must still show that the complete system meets its own safety goals.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. AUTOSAR SchM is responsible for:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Schedule management and exclusive-area coordination built on OS mechanisms (answer A).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-1" value="0" class="quiz-radio">
+          <span>Compiler optimization.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-1" value="1" class="quiz-radio">
+          <span>Schedule management and exclusive-area coordination built on OS mechanisms.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-1" value="2" class="quiz-radio">
+          <span>Memory protection and MPU setup.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-1" value="3" class="quiz-radio">
+          <span>CAN message filtering.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The AUTOSAR SchM coordinates runnables and exclusive areas on top of OS tasks and ISRs. It does not provide memory protection or communication hardware.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Multicore interference matters because:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Shared caches, buses and memory make WCET depend on other cores, so bounds must be measured (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-2" value="0" class="quiz-radio">
+          <span>Each core runs independently with no shared resources.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-2" value="1" class="quiz-radio">
+          <span>WCET is always lower on multicore.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-2" value="2" class="quiz-radio">
+          <span>Interference only affects interrupts.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-8-2" value="3" class="quiz-radio">
+          <span>Shared caches, buses and memory make WCET depend on other cores, so bounds must be measured.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Cores contend for shared caches, buses and memory controllers. A task's execution time can grow because of work on another core, so single-core WCET numbers are not enough.</p>
+        </div>
       </div>
     </div>
   </section>

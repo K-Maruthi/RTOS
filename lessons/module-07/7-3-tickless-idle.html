@@ -316,26 +316,89 @@
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Tickless idle saves power by:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Suppressing tick interrupts and sleeping until the next scheduled wakeup (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-0" value="0" class="quiz-radio">
+          <span>Suppressing tick interrupts and sleeping until the next wakeup.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-0" value="1" class="quiz-radio">
+          <span>Running the tick faster.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-0" value="2" class="quiz-radio">
+          <span>Disabling the idle task.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-0" value="3" class="quiz-radio">
+          <span>Lowering all task priorities.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Tickless idle stops the periodic tick when the system would otherwise wake for nothing. It programs the next actual timer expiry and sleeps until then.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. configEXPECTED_IDLE_TIME_BEFORE_SLEEP exists because:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Sleep entry/exit overhead can exceed the energy saved on short sleeps (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-1" value="0" class="quiz-radio">
+          <span>FreeRTOS cannot wake from deep sleep.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-1" value="1" class="quiz-radio">
+          <span>The idle task needs a fixed stack.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-1" value="2" class="quiz-radio">
+          <span>Sleep entry/exit overhead can exceed the energy saved on short sleeps.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-1" value="3" class="quiz-radio">
+          <span>The tick must run at least once per millisecond.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Entering and leaving a low-power state costs time and energy. For very short idle windows, staying awake can use less total energy than sleeping.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. After enabling tickless, a task with a 2 s delay never wakes. Most likely cause:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Its wake interrupt is not configured as a sleep wake source (answer B) - the classic tickless field bug.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-2" value="0" class="quiz-radio">
+          <span>Its wake interrupt is not configured as a sleep wake source.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-2" value="1" class="quiz-radio">
+          <span>The timer callback is too slow.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-2" value="2" class="quiz-radio">
+          <span>The task priority is too high.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-7-3-2" value="3" class="quiz-radio">
+          <span>The tick rate is 100 Hz.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The low-power driver must know which interrupt can wake the MCU. If the timer or RTC wake source is missing from the configuration, the device sleeps through the wake event.</p>
+        </div>
       </div>
     </div>
   </section>

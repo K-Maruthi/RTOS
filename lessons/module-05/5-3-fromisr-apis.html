@@ -216,7 +216,7 @@
           <span class="font-mono text-label-sm text-light-primary tabular-nums">01</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">The sacred incantation</h2>
         </div>
-        <div class="lesson-prose"><p>Every <code>FromISR</code> interaction follows the same three-line protocol. Memorize the <em>shape</em>, understand the <em>why</em>:</p></div>
+        <div class="lesson-prose"><p>Every <code>FromISR</code> interaction follows the same three-line shape. Learn the shape once, then focus on the <em>why</em>:</p></div>
       </section>
 
 <figure class="flex flex-col overflow-hidden rounded-md border border-light-outline-variant">
@@ -304,26 +304,89 @@ portYIELD_FROM_ISR(hp);   // pdTRUE is sticky and that is OK</code></pre>
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. xHigherPriorityTaskWoken is set to pdTRUE when:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The FromISR call unblocked a task with priority above the interrupted one (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-0" value="0" class="quiz-radio">
+          <span>The ISR itself has the highest priority.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-0" value="1" class="quiz-radio">
+          <span>The tick interrupt fired during the ISR.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-0" value="2" class="quiz-radio">
+          <span>The FromISR call unblocked a task above the interrupted task's priority.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-0" value="3" class="quiz-radio">
+          <span>Any FromISR call returns pdTRUE.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The flag is the ISR's request for a context switch on exit. It is set only when the woken task should preempt the task that was interrupted.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. When does the actual context switch occur after portYIELD_FROM_ISR?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">At ISR exit, via the lowest-priority PendSV exception (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-1" value="0" class="quiz-radio">
+          <span>At ISR exit, through the lowest-priority PendSV exception.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-1" value="1" class="quiz-radio">
+          <span>Immediately inside the ISR, before it returns.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-1" value="2" class="quiz-radio">
+          <span>At the next tick interrupt.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-1" value="3" class="quiz-radio">
+          <span>Only when the idle task runs.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">portYIELD_FROM_ISR pends PendSV. The actual switch happens after the ISR returns and all higher-priority exceptions have drained.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Which FromISR call is deferred through the timer daemon task rather than executed directly?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">xEventGroupSetBitsFromISR (answer C) - a notorious gotcha for latency-critical signaling.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-2" value="0" class="quiz-radio">
+          <span>xTaskNotifyGiveFromISR</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-2" value="1" class="quiz-radio">
+          <span>portYIELD_FROM_ISR</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-2" value="2" class="quiz-radio">
+          <span>xEventGroupSetBitsFromISR</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-3-2" value="3" class="quiz-radio">
+          <span>xQueueSendFromISR</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">xEventGroupSetBitsFromISR defers the work through the timer daemon task because event-group operations need task context. That adds latency and can fail if the daemon queue is full.</p>
+        </div>
       </div>
     </div>
   </section>

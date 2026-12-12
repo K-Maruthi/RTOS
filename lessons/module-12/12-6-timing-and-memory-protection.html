@@ -348,26 +348,89 @@
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Which budget catches a task that is activated far too often?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The inter-arrival time budget (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-0" value="0" class="quiz-radio">
+          <span>The memory budget.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-0" value="1" class="quiz-radio">
+          <span>The inter-arrival time budget.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-0" value="2" class="quiz-radio">
+          <span>The execution-time budget.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-0" value="3" class="quiz-radio">
+          <span>The stack budget.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Timing protection tracks both execution time and activation rate. The inter-arrival budget catches a task or alarm that fires more often than configured.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. A trusted function exists to:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Let an unprivileged OS-Application request validated privileged work through the OS (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-1" value="0" class="quiz-radio">
+          <span>Run any code with full privileges.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-1" value="1" class="quiz-radio">
+          <span>Disable the MPU.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-1" value="2" class="quiz-radio">
+          <span>Replace the OS scheduler.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-1" value="3" class="quiz-radio">
+          <span>Let an unprivileged OS-Application request validated privileged work through the OS.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A trusted function is a controlled privileged entry point. The OS validates the caller and parameters before performing the privileged operation on its behalf.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. The safest ProtectionHook is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Short, non-blocking and tested on target (answer A).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-2" value="0" class="quiz-radio">
+          <span>Calling every OS API to diagnose.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-2" value="1" class="quiz-radio">
+          <span>Short, non-blocking and tested on target.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-2" value="2" class="quiz-radio">
+          <span>Long enough to log the whole system state.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-6-2" value="3" class="quiz-radio">
+          <span>Blocking until the debugger attaches.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The ProtectionHook runs in a degraded, already-failing system. It must be minimal and deterministic, with no blocking or risky calls, and must be verified on the target.</p>
+        </div>
       </div>
     </div>
   </section>

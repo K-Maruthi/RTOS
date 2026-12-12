@@ -343,26 +343,89 @@ xQueueSend(xBigItems, &amp;buf, timeout);   // sends 4 bytes, not 4 KB</code></p
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. After <code>xQueueSend</code> returns successfully, the sender’s local buffer:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Can be reused immediately - the queue has its own copy (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-0" value="0" class="quiz-radio">
+          <span>It is automatically freed by the kernel.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-0" value="1" class="quiz-radio">
+          <span>It can be reused immediately; the queue stores a copy.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-0" value="2" class="quiz-radio">
+          <span>It must remain unchanged until the receiver reads it.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-0" value="3" class="quiz-radio">
+          <span>It is locked until the receiver calls receive.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A FreeRTOS queue copies the item into its own storage. Once xQueueSend returns successfully, the sender owns its local buffer again.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. The standard way to pass a 2 KB buffer between tasks is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">A queue of pointers to pooled buffers (answer B) - with a memory pool managing lifetime.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-1" value="0" class="quiz-radio">
+          <span>A queue that copies the whole 2 KB buffer per item.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-1" value="1" class="quiz-radio">
+          <span>A binary semaphore.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-1" value="2" class="quiz-radio">
+          <span>A task notification value.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-1" value="3" class="quiz-radio">
+          <span>A queue of pointers to pooled buffers.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Copying 2 KB per queue item is expensive in RAM and time. Queueing pointers to fixed-size pool blocks keeps the queue small while the pool manages lifetime.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. <code>xQueueOverwrite</code> is appropriate for:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">"Latest reading wins" data like a live temperature (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-2" value="0" class="quiz-radio">
+          <span>A pool of reusable buffers.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-2" value="1" class="quiz-radio">
+          <span>"Latest reading wins" data such as a live temperature.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-2" value="2" class="quiz-radio">
+          <span>A log of every sensor sample.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-4-1-2" value="3" class="quiz-radio">
+          <span>A command queue that must preserve order.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">xQueueOverwrite replaces the existing item, so it suits state-like data where only the newest value matters. It would silently discard history or commands.</p>
+        </div>
       </div>
     </div>
   </section>

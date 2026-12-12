@@ -332,26 +332,89 @@ void vPrintTask(void *pv) {
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. A task takes a mutex, then hits <code>return</code> before giving it back. What happens?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">All future takers block forever (answer B) - there is no garbage collection for locks. One of the most common real-world deadlock causes.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-0" value="0" class="quiz-radio">
+          <span>The scheduler deletes the offending task.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-0" value="1" class="quiz-radio">
+          <span>All future takers block forever; locks are not garbage-collected.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-0" value="2" class="quiz-radio">
+          <span>The mutex is automatically released when the function returns.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-0" value="3" class="quiz-radio">
+          <span>The next taker receives an error and continues.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A mutex has ownership and no automatic cleanup. If the owner never gives it back, every later taker waits indefinitely.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Why can't a mutex be used inside an ISR?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Ownership and priority inheritance only make sense for schedulable tasks (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-1" value="0" class="quiz-radio">
+          <span>ISRs run too quickly to need mutual exclusion.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-1" value="1" class="quiz-radio">
+          <span>Mutexes are always implemented in hardware.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-1" value="2" class="quiz-radio">
+          <span>The kernel disables all interrupts inside a mutex.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-1" value="3" class="quiz-radio">
+          <span>Ownership and priority inheritance only make sense for schedulable tasks.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An ISR has no task context to own the mutex, block or inherit a priority. ISRs must use the FromISR-safe signalling primitives instead.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. When several tasks block on the same mutex, which gets it first when released?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The highest-priority waiter (answer C); ties break by arrival order.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-2" value="0" class="quiz-radio">
+          <span>A random waiter to ensure fairness.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-2" value="1" class="quiz-radio">
+          <span>The highest-priority waiter, with ties broken by arrival order.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-2" value="2" class="quiz-radio">
+          <span>The first task that blocked, regardless of priority.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-2-2" value="3" class="quiz-radio">
+          <span>The lowest-priority waiter.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">FreeRTOS wakes the highest-priority task waiting on the mutex, which preserves priority ordering. Equal-priority waiters are served in their queue order.</p>
+        </div>
       </div>
     </div>
   </section>

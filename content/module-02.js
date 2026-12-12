@@ -105,12 +105,25 @@ module.exports = {
         {
           type: 'prose',
           title: 'Overload behavior',
-          html: `<p>Under overload, FPS misses deadlines in priority order: low-priority tasks degrade first, critical tasks survive. <strong>Predictable degradation is a safety feature</strong> - compare EDF’s domino effect (Lesson 2.4).</p>`
+          html: `<p>In the simple fixed-priority model - periodic independent tasks, static priorities, no blocking and a sustained overload - the scheduler keeps choosing the highest-priority ready task, so the lowest-priority tasks miss first. <strong>That ordering can be a safety feature</strong> when the priority assignment reflects criticality, because failure is predictable instead of arbitrary.</p>
+<p>It is not a blanket guarantee. A high-priority task can still miss if its own WCET or deadline is wrong, if a lower-priority task blocks it for too long, if work arrives in bursts, or if the priority assignment is poor. "Critical tasks survive" is a property of the design and its assumptions, not of FPS by itself. Compare EDF's domino effect (Lesson 2.4).</p>`
         },
         {
           type: 'prose',
           title: 'The catch',
           html: `<p>Poor priority assignment silently breaks everything. FPS <em>amplifies</em> design errors rather than hiding them.</p>`
+        },
+        {
+          type: 'prose',
+          title: 'Worked example: 130% load by the numbers',
+          html: `<p>Three tasks, highest priority first: H (C=2, T=5), M (C=3, T=10), L (C=6, T=10). Utilization is 2/5 + 3/10 + 6/10 = 0.40 + 0.30 + 0.60 = <strong>1.30</strong>.</p>
+<ol>
+  <li>H is alone above it: R_H = 2 ms, comfortably below 5 ms.</li>
+  <li>M sees H's releases: R starts at 3, then 3 + ceil(3/5) x 2 = 5; repeating gives 5. M finishes at 5 ms, below 10 ms.</li>
+  <li>L sees both: R starts at 6, then 6 + 1 x 2 + 1 x 3 = 11, then 6 + 3 x 2 + 2 x 3 = 18, then 6 + 4 x 2 + 2 x 3 = 20, and stays at 20.</li>
+  <li>L's response is 20 ms against a 10 ms deadline, so L misses - repeatedly, while H and M continue to meet theirs.</li>
+</ol>
+<p>That is the model's predictable degradation: with this priority order, the low-priority task absorbs the overload. Change the assignment or the criticality assumptions and the conclusion can change, which is why the analysis must be repeated for the actual task set.</p>`
         },
         {
           type: 'quiz',
@@ -174,6 +187,17 @@ module.exports = {
           type: 'prose',
           title: 'Assumptions to state out loud',
           html: `<p>Periodic tasks, deadline = period, independent tasks, negligible switch cost, no blocking. Each assumption gets challenged later in the course - which is the honest way to teach a theorem.</p>`
+        },
+        {
+          type: 'prose',
+          title: 'Worked example: apply the bound',
+          html: `<p>Three periodic tasks with deadline equal to period: (C=1, T=4), (C=2, T=8) and (C=2, T=16).</p>
+<ol>
+  <li>Utilization: U = 1/4 + 2/8 + 2/16 = 0.25 + 0.25 + 0.125 = <strong>0.625</strong>.</li>
+  <li>Three tasks: the Liu and Layland bound is 3 x (2^(1/3) - 1) = 0.780.</li>
+  <li>0.625 is below 0.780, so RM is guaranteed to schedule this set if the assumptions hold.</li>
+  <li>The guarantee is sufficient, not necessary. A set above 0.780 is not automatically unschedulable; run the exact response-time test before rejecting it.</li>
+</ol>`
         },
         {
           type: 'lab',

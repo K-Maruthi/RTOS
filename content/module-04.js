@@ -124,15 +124,15 @@ xQueueSend(xBigItems, &buf, timeout);   // sends 4 bytes, not 4 KB`
           items: [
             {
               q: 'After <code>xQueueSend</code> returns successfully, the sender’s local buffer:',
-              a: 'Can be reused immediately - the queue has its own copy (answer B).'
+              a: 'Can be reused immediately - the queue has its own copy.'
             },
             {
               q: 'The standard way to pass a 2 KB buffer between tasks is:',
-              a: 'A queue of pointers to pooled buffers (answer B) - with a memory pool managing lifetime.'
+              a: 'A queue of pointers to pooled buffers - with a memory pool managing lifetime.'
             },
             {
               q: '<code>xQueueOverwrite</code> is appropriate for:',
-              a: '"Latest reading wins" data like a live temperature (answer B).'
+              a: '"Latest reading wins" data like a live temperature.'
             }
           ]
         }
@@ -222,15 +222,15 @@ void vLoggerTask(void *pv) {
           items: [
             {
               q: 'The N:1 logging pattern removes the need for a UART mutex because:',
-              a: 'Only one task ever touches the UART (answer B) - single ownership beats locking.'
+              a: 'Only one task ever touches the UART - single ownership beats locking.'
             },
             {
               q: 'A single queue with three receiving tasks will:',
-              a: 'Deliver each item to exactly one receiver - load balancing (answer B).'
+              a: 'Deliver each item to exactly one receiver - load balancing.'
             },
             {
               q: 'Why should consumers usually have higher priority than producers?',
-              a: 'Keeping queues drained minimizes latency; fast producers just fill queues and block (answer B).'
+              a: 'Keeping queues drained minimizes latency; fast producers just fill queues and block.'
             }
           ]
         }
@@ -367,15 +367,15 @@ xMessageBufferSend(mb, cmd, strlen(cmd) + 1, timeout);
           items: [
             {
               q: 'You receive variable-length AT commands from a modem ISR. Best tool:',
-              a: 'Message buffer (answer B) - boundaries preserved, ISR-safe, single reader.'
+              a: 'Message buffer - boundaries preserved, ISR-safe, single reader.'
             },
             {
               q: 'The trigger level in a stream buffer controls:',
-              a: 'The minimum bytes available before a blocked reader wakes (answer B).'
+              a: 'The minimum bytes available before a blocked reader wakes.'
             },
             {
               q: 'Two tasks reading the same stream buffer:',
-              a: 'Violates the design contract and can silently corrupt the stream (answer B).'
+              a: 'Violates the design contract and can silently corrupt the stream.'
             }
           ]
         }
@@ -472,15 +472,15 @@ void vAnyErrorHandler(void *pv) {
           items: [
             {
               q: 'Wait for "sensor ready AND calibrated" uses:',
-              a: 'xWaitForAllBits = pdTRUE (answer A).'
+              a: 'xWaitForAllBits = pdTRUE.'
             },
             {
               q: 'Event bits are unsuitable for:',
-              a: 'Counting how many packets arrived (answer B) - no counting, no payload.'
+              a: 'Counting how many packets arrived - no counting, no payload.'
             },
             {
               q: 'Two tasks wait on the same bit, both with clear-on-exit. The risk is:',
-              a: 'The first to wake consumes the bit and the other misses the event (answer B).'
+              a: 'The first to wake consumes the bit and the other misses the event.'
             }
           ]
         }
@@ -590,15 +590,15 @@ if (bits & BIT_ERROR) { /* ... */ }`
           items: [
             {
               q: 'Task notifications are faster than semaphores because:',
-              a: 'They write directly to the target’s TCB with no intermediate kernel object (answer B).'
+              a: 'They write directly to the target’s TCB with no intermediate kernel object.'
             },
             {
               q: 'To replace an event group for ONE task, use:',
-              a: 'xTaskNotify with eSetBits + xTaskNotifyWait (answer B).'
+              a: 'xTaskNotify with eSetBits + xTaskNotifyWait.'
             },
             {
               q: 'The fundamental limitation of classic task notifications:',
-              a: 'One receiving task and one notification value per task (answer B).'
+              a: 'One receiving task and one notification value per task.'
             }
           ]
         }
@@ -689,15 +689,15 @@ if (bits & BIT_ERROR) { /* ... */ }`
           items: [
             {
               q: 'UART RX ISR → one parser task, raw bytes:',
-              a: 'Stream buffer (answer B).'
+              a: 'Stream buffer.'
             },
             {
               q: 'Five sensor tasks → one SD-card logger task:',
-              a: 'One queue; all tasks send (answer B).'
+              a: 'One queue; all tasks send.'
             },
             {
               q: 'A task must wake when <em>either</em> of two unrelated subsystems reports an error:',
-              a: 'Event group, wait ANY (answer B).'
+              a: 'Event group, wait ANY.'
             }
           ]
         }

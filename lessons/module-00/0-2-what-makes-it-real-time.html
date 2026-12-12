@@ -355,21 +355,63 @@
     </div>
   </aside>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Classify: antilock braking / smartwatch step counter / live sports stream.</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Antilock braking: hard. Smartwatch step counter: soft. Live sports stream: firm (a late frame is dropped, but the stream continues).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-0" value="0" class="quiz-radio">
+          <span>Antilock braking: hard; smartwatch step counter: soft; live sports stream: firm.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-0" value="1" class="quiz-radio">
+          <span>Antilock braking: firm; smartwatch step counter: hard; live sports stream: soft.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-0" value="2" class="quiz-radio">
+          <span>Antilock braking: hard; smartwatch step counter: firm; live sports stream: soft.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-0" value="3" class="quiz-radio">
+          <span>Antilock braking: soft; smartwatch step counter: firm; live sports stream: hard.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A missed brake deadline can cause harm (hard), a late step count is still useful (soft), and a late video frame is discarded rather than replayed (firm).</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Response time = ?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Completion time − release time.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-1" value="0" class="quiz-radio">
+          <span>Completion time minus start time.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-1" value="1" class="quiz-radio">
+          <span>Release time plus execution time.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-1" value="2" class="quiz-radio">
+          <span>Completion time minus release time.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-2-1" value="3" class="quiz-radio">
+          <span>Deadline minus execution time.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Response time measures the whole delay from release to completion. Start time only tells you when the task first got the CPU, and slack is a different quantity.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -274,21 +274,63 @@
     <a href="../../scheduling.html#state-machine" class="inline-flex shrink-0 items-center gap-gutter-xs rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">Open the lab <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
   </aside>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Task calls xQueueReceive on an empty queue with a 100-tick timeout. State?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Blocked - waiting on the queue with a timeout armed.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-0" value="0" class="quiz-radio">
+          <span>Suspended until explicitly resumed.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-0" value="1" class="quiz-radio">
+          <span>Deleted after 100 ticks.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-0" value="2" class="quiz-radio">
+          <span>Blocked with a timeout armed.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-0" value="3" class="quiz-radio">
+          <span>Ready and polling the queue.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A finite-timeout receive blocks the task and arms a timeout. The task leaves the blocked state when data arrives or when the timeout expires.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Difference between Blocked and Suspended?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Blocked has a timeout and wakes on events; Suspended waits indefinitely for an explicit resume.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-1" value="0" class="quiz-radio">
+          <span>Blocked waits on an event with an optional timeout; Suspended waits for an explicit resume.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-1" value="1" class="quiz-radio">
+          <span>Blocked tasks have no timeout; Suspended tasks always time out.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-1" value="2" class="quiz-radio">
+          <span>They are the same state with different names.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-3-1" value="3" class="quiz-radio">
+          <span>Blocked tasks are not in any list; Suspended tasks are ready.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Blocking is event-driven and may have a deadline. Suspension is an explicit hold with no timeout; only vTaskResume can make the task runnable again.</p>
+        </div>
       </div>
     </div>
   </section>

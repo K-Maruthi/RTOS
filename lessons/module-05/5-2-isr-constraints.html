@@ -243,6 +243,20 @@
 }</code></pre>
   </figure>
 
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">03</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: budget an ISR</h2>
+        </div>
+        <div class="lesson-prose"><p>A motor encoder interrupt fires 20,000 times per second. Suppose the handler takes 4 µs to read the counter, clear the flag and notify the control task.</p>
+<ol>
+  <li>CPU time per second = 20,000 × 4 µs = 80,000 µs = 80 ms.</li>
+  <li>That is 80 ms of every 1,000 ms, or <strong>8% of the CPU</strong> - before the control task has done any work.</li>
+  <li>Each run also masks equal-or-lower-priority interrupts for 4 µs. If another ISR has a 10 µs latency budget, one collision with this handler consumes 40% of that budget.</li>
+</ol>
+<p>Now suppose someone adds a <code>printf</code> that takes 60 µs. The handler becomes 64 µs, so the demand is 20,000 × 64 µs = 1.28 s of work per second - more than the CPU can supply, and the system stops keeping up. "Keep it short" is a CPU-budget calculation, and the budget must use the worst-case path, not the typical one.</p></div>
+      </section>
+
 <aside class="flex flex-col gap-gutter-md rounded-md border border-light-primary bg-light-surface-container-low p-gutter-lg sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-start gap-gutter-sm">
       <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">science</span>
@@ -257,7 +271,7 @@
 
 <section class="flex flex-col gap-gutter-md">
         <div class="flex items-baseline gap-gutter-sm">
-          <span class="font-mono text-label-sm text-light-primary tabular-nums">03</span>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
         </div>
         <div class="lesson-prose"><ul>
@@ -267,26 +281,89 @@
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Why can't an ISR block on a queue?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Blocking requires task context - an ISR has nothing to suspend (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-0" value="0" class="quiz-radio">
+          <span>ISRs are always higher priority than the scheduler.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-0" value="1" class="quiz-radio">
+          <span>Queues cannot be used from interrupts.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-0" value="2" class="quiz-radio">
+          <span>The kernel disables the queue inside an ISR.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-0" value="3" class="quiz-radio">
+          <span>Blocking needs task context; an ISR has nothing to suspend.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An ISR cannot be descheduled and resumed later, so it cannot wait. It must use a non-blocking FromISR call to signal a task instead.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Forgetting to clear the interrupt flag typically causes:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Immediate re-entry - the CPU spins in the ISR forever (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-1" value="0" class="quiz-radio">
+          <span>The flag clears automatically on exit.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-1" value="1" class="quiz-radio">
+          <span>Immediate re-entry; the CPU spins in the ISR.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-1" value="2" class="quiz-radio">
+          <span>The interrupt is permanently disabled.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-1" value="3" class="quiz-radio">
+          <span>The kernel resets the device.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The peripheral keeps the interrupt line asserted until the flag is cleared. Returning from the handler immediately re-enters it, starving the rest of the system.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Which is acceptable in an ISR?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">xTaskNotifyGiveFromISR (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-2" value="0" class="quiz-radio">
+          <span>xQueueReceive with portMAX_DELAY</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-2" value="1" class="quiz-radio">
+          <span>vTaskDelay</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-2" value="2" class="quiz-radio">
+          <span>xSemaphoreTake on a mutex</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-5-2-2" value="3" class="quiz-radio">
+          <span>xTaskNotifyGiveFromISR</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">xTaskNotifyGiveFromISR is non-blocking and ISR-safe. The other calls may block or assume task context, so they are illegal inside an ISR.</p>
+        </div>
       </div>
     </div>
   </section>

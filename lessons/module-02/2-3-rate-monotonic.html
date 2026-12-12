@@ -272,6 +272,20 @@
         <div class="lesson-prose"><p>Periodic tasks, deadline = period, independent tasks, negligible switch cost, no blocking. Each assumption gets challenged later in the course - which is the honest way to teach a theorem.</p></div>
       </section>
 
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: apply the bound</h2>
+        </div>
+        <div class="lesson-prose"><p>Three periodic tasks with deadline equal to period: (C=1, T=4), (C=2, T=8) and (C=2, T=16).</p>
+<ol>
+  <li>Utilization: U = 1/4 + 2/8 + 2/16 = 0.25 + 0.25 + 0.125 = <strong>0.625</strong>.</li>
+  <li>Three tasks: the Liu and Layland bound is 3 x (2^(1/3) - 1) = 0.780.</li>
+  <li>0.625 is below 0.780, so RM is guaranteed to schedule this set if the assumptions hold.</li>
+  <li>The guarantee is sufficient, not necessary. A set above 0.780 is not automatically unschedulable; run the exact response-time test before rejecting it.</li>
+</ol></div>
+      </section>
+
 <aside class="flex flex-col gap-gutter-md rounded-md border border-light-primary bg-light-surface-container-low p-gutter-lg sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-start gap-gutter-sm">
       <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">science</span>
@@ -303,16 +317,37 @@
 </div>
   </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="1">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question · <span data-quiz-progress>0 / 1 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Tasks (C,T): (1,4), (2,6), (3,12). U? Bound verdict?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">U = 0.25 + 0.333 + 0.25 = 0.833 > 0.780 → inconclusive; not provably unschedulable - run RTA.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-3-0" value="0" class="quiz-radio">
+          <span>U = 1.083, above 1.0, so the set is unschedulable.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-3-0" value="1" class="quiz-radio">
+          <span>U = 0.833, above the 0.780 bound, so the test is inconclusive; run RTA.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-3-0" value="2" class="quiz-radio">
+          <span>U = 0.833, above the 0.780 bound, so the set is unschedulable.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-2-3-0" value="3" class="quiz-radio">
+          <span>U = 0.500, below the bound, so the set is schedulable.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">U = 1/4 + 2/6 + 3/12 = 0.25 + 0.333 + 0.25 = 0.833. The Liu and Layland bound for three tasks is 0.780, so utilization alone cannot prove the set schedulable or unschedulable; the exact response-time test decides.</p>
+        </div>
       </div>
     </div>
   </section>

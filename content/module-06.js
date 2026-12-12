@@ -88,15 +88,15 @@ void vSetup(void) {
           items: [
             {
               q: 'MISRA-C:2012 Directive 4.12 says:',
-              a: 'Dynamic memory allocation shall not be used (answer B).'
+              a: 'Dynamic memory allocation shall not be used.'
             },
             {
               q: 'An advantage unique to static creation:',
-              a: 'Object creation cannot fail at runtime (answer B).'
+              a: 'Object creation cannot fail at runtime.'
             },
             {
               q: 'A common production compromise is:',
-              a: 'Creating all objects at startup and never deleting them (answer B).'
+              a: 'Creating all objects at startup and never deleting them.'
             }
           ]
         }
@@ -187,15 +187,15 @@ size_t free_ever = xPortGetMinimumEverFreeHeapSize(); // the all-time low waterm
           items: [
             {
               q: 'Your system creates all objects at startup and never deletes. Ideal heap:',
-              a: 'heap_1 (answer B).'
+              a: 'heap_1.'
             },
             {
               q: 'heap_4 improves on heap_2 by:',
-              a: 'Merging adjacent free blocks - coalescing (answer B).'
+              a: 'Merging adjacent free blocks - coalescing.'
             },
             {
               q: "heap_5's distinguishing feature:",
-              a: 'Supporting multiple non-contiguous memory regions (answer B).'
+              a: 'Supporting multiple non-contiguous memory regions.'
             }
           ]
         }
@@ -300,15 +300,15 @@ pool_release(m);          // ownership returned - no malloc anywhere`
           items: [
             {
               q: 'Pool allocation time complexity:',
-              a: 'O(1) (answer B).'
+              a: 'O(1).'
             },
             {
               q: 'Pools avoid external fragmentation because:',
-              a: 'Every free block fits every possible request (answer B).'
+              a: 'Every free block fits every possible request.'
             },
             {
               q: 'A 20-byte message in a 64-byte pool block wastes 44 bytes. This is called:',
-              a: 'Internal fragmentation (answer B).'
+              a: 'Internal fragmentation.'
             }
           ]
         }
@@ -389,6 +389,18 @@ void vApplicationStackOverflowHook(TaskHandle_t t, char *name) {
 </ul>`
         },
         {
+          type: 'prose',
+          title: 'Worked example: from watermark to stack size',
+          html: `<p>A task is created with a 200-word stack (800 bytes on Cortex-M). After a run through its deepest call chain, including the error paths, <code>uxTaskGetStackHighWaterMark()</code> returns <strong>40 words</strong>.</p>
+<ol>
+  <li>Peak used = created size − high-water mark = 200 − 40 = <strong>160 words</strong> (640 bytes).</li>
+  <li>Apply a safety factor of 1.5 for untested paths and future changes: 160 × 1.5 = <strong>240 words</strong> (960 bytes).</li>
+  <li>Round up to the next convenient size, say 256 words (1,024 bytes), rebuild, and run the same worst-case scenario again.</li>
+  <li>Confirm the new watermark is comfortably above zero - a few words of headroom is not "comfortable", it is a bug waiting for a deeper call.</li>
+</ol>
+<p>Two cautions. The measurement is a <em>lower bound</em>: paths you never executed may use more. And if the watermark reads zero or the overflow hook fires, the stack already overflowed during the test, so that run cannot be used as the measurement - enlarge the stack and repeat.</p>`
+        },
+        {
           type: 'lab',
           tag: 'Stack Watermark Viewer',
           title: 'Push frames until the canary dies',
@@ -409,15 +421,15 @@ void vApplicationStackOverflowHook(TaskHandle_t t, char *name) {
           items: [
             {
               q: 'uxTaskGetStackHighWaterMark returns:',
-              a: 'The minimum free stack ever, in words (answer B) - words, not bytes!'
+              a: 'The minimum free stack ever, in words - words, not bytes!'
             },
             {
               q: 'Method 2 overflow checking can catch overflows earlier than method 1 because:',
-              a: 'Corruption of the end-of-stack fill pattern happens before SP crosses the limit (answer B).'
+              a: 'Corruption of the end-of-stack fill pattern happens before SP crosses the limit.'
             },
             {
               q: "A stack overflow's typical symptom is:",
-              a: 'Corruption of adjacent memory, failing later somewhere unrelated (answer B).'
+              a: 'Corruption of adjacent memory, failing later somewhere unrelated.'
             }
           ]
         }
@@ -502,15 +514,15 @@ Week 3:  the heap is a mosaic of small holes.
           items: [
             {
               q: 'pvPortMalloc(512) fails while 8 KB is free. Most likely cause:',
-              a: 'External fragmentation - no contiguous 512-byte block exists (answer B).'
+              a: 'External fragmentation - no contiguous 512-byte block exists.'
             },
             {
               q: 'Why cannot a C heap compact (move) allocations to defragment?',
-              a: 'Moving blocks would invalidate existing pointers (answer B).'
+              a: 'Moving blocks would invalidate existing pointers.'
             },
             {
               q: 'The most robust long-term defense against fragmentation:',
-              a: 'Never allocate/free at steady state - all memory assigned at init (answer B).'
+              a: 'Never allocate/free at steady state - all memory assigned at init.'
             }
           ]
         }

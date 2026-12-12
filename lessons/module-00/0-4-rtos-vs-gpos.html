@@ -283,16 +283,37 @@
 </div>
   </figure>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="1">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">1 question · <span data-quiz-progress>0 / 1 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Why can Linux miss deadlines even on a fast CPU?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Fairness-oriented scheduling, non-preemptible kernel sections and cache/TLB effects mean there is no bounded worst case - speed raises the average, not the guarantee.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-4-0" value="0" class="quiz-radio">
+          <span>The CPU clock is always too slow for real-time work.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-4-0" value="1" class="quiz-radio">
+          <span>Linux permanently disables interrupts after boot.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-4-0" value="2" class="quiz-radio">
+          <span>Fairness-oriented scheduling and non-preemptible kernel paths leave no bounded worst case.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-4-0" value="3" class="quiz-radio">
+          <span>Linux cannot use more than one CPU core at a time.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A fast average does not imply a bounded worst case. Fair scheduling, long kernel critical sections and cache/TLB effects can delay a task unpredictably.</p>
+        </div>
       </div>
     </div>
   </section>

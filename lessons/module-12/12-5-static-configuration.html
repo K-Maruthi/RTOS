@@ -357,26 +357,89 @@ const OsAlarmCfgType Os_AlarmCfg[OS_ALARM_COUNT] = {
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Which object drives a task activation at a fixed time/cycle?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">An alarm attached to a counter (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-0" value="0" class="quiz-radio">
+          <span>A binary semaphore.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-0" value="1" class="quiz-radio">
+          <span>A message queue.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-0" value="2" class="quiz-radio">
+          <span>An alarm attached to a counter.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-0" value="3" class="quiz-radio">
+          <span>A task notification.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">AUTOSAR alarms attach to counters and fire actions at a tick value. That is how the configuration schedules periodic activations without runtime timing code.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Category 1 ISRs are:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Fast handlers that must not call OS APIs (answer A).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-1" value="0" class="quiz-radio">
+          <span>Fast handlers that must not call OS APIs.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-1" value="1" class="quiz-radio">
+          <span>Handlers that may call any OS API.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-1" value="2" class="quiz-radio">
+          <span>Tasks with the highest priority.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-1" value="3" class="quiz-radio">
+          <span>Interrupts that are always disabled.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Category 1 ISRs run outside the OS and must be short and OS-free. Category 2 ISRs are allowed to call a restricted set of OS services.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. A qualified configuration generator guarantees:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Correct transformation of a valid configuration - not that the configuration is functionally correct (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-2" value="0" class="quiz-radio">
+          <span>That the application has no bugs.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-2" value="1" class="quiz-radio">
+          <span>That the target hardware is certified.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-2" value="2" class="quiz-radio">
+          <span>Correct transformation of a valid configuration, not that the configuration is functionally correct.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-5-2" value="3" class="quiz-radio">
+          <span>That the configuration meets all safety goals.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A qualified generator guarantees that the generated code faithfully represents its input. It cannot know whether the timing, priorities and resource assignments are right for the system.</p>
+        </div>
       </div>
     </div>
   </section>

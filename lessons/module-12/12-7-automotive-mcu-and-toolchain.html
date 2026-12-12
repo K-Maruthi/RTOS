@@ -367,26 +367,89 @@ SECTIONS {
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. A vendor-qualified OS port is qualified for:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">A specific core/compiler combination and version, with a documented safety argument (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-0" value="0" class="quiz-radio">
+          <span>A specific core/compiler combination and version, with a documented safety argument.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-0" value="1" class="quiz-radio">
+          <span>Any compiler and any core.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-0" value="2" class="quiz-radio">
+          <span>Only the application code.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-0" value="3" class="quiz-radio">
+          <span>The hardware schematic.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Qualification is tied to the exact toolchain, core and options used to build the evidence. A different compiler or optimization level is a different configuration.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Changing the compiler optimisation level after qualification:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Invalidates the qualification evidence and requires re-validation (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-1" value="0" class="quiz-radio">
+          <span>Improves the qualification automatically.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-1" value="1" class="quiz-radio">
+          <span>Only affects code size.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-1" value="2" class="quiz-radio">
+          <span>Invalidates the qualification evidence and requires re-validation.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-1" value="3" class="quiz-radio">
+          <span>Has no effect on certification.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Optimization changes the generated machine code and timing. That invalidates the tested binary and requires the impact on the safety evidence to be re-assessed.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. The vector table address and alignment belong in:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The linker/scatter file and startup code, verified against the core requirements (answer A).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-2" value="0" class="quiz-radio">
+          <span>The linker/scatter file and startup code, verified against core requirements.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-2" value="1" class="quiz-radio">
+          <span>FreeRTOSConfig.h only.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-2" value="2" class="quiz-radio">
+          <span>The application's main.c.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-12-7-2" value="3" class="quiz-radio">
+          <span>The debugger configuration.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The table address and alignment are physical layout properties. They belong in the linker/scatter file and startup code, where they can be checked against the core's alignment rules.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -309,26 +309,89 @@ pool_release(m);          // ownership returned - no malloc anywhere</code></pre
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Pool allocation time complexity:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">O(1) (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-0" value="0" class="quiz-radio">
+          <span>O(n log n)</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-0" value="1" class="quiz-radio">
+          <span>O(1)</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-0" value="2" class="quiz-radio">
+          <span>O(log n)</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-0" value="3" class="quiz-radio">
+          <span>O(n)</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A fixed-block pool keeps a free list. Taking or returning a block is a constant-time list operation, independent of the number of blocks.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Pools avoid external fragmentation because:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Every free block fits every possible request (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-1" value="0" class="quiz-radio">
+          <span>The heap is compacted after every free.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-1" value="1" class="quiz-radio">
+          <span>Allocation always returns the largest block.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-1" value="2" class="quiz-radio">
+          <span>Blocks are allocated from flash.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-1" value="3" class="quiz-radio">
+          <span>Every free block fits every possible request.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Pools serve one fixed block size, so any free block satisfies any request. That removes the size-mismatch cause of external fragmentation.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. A 20-byte message in a 64-byte pool block wastes 44 bytes. This is called:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Internal fragmentation (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-2" value="0" class="quiz-radio">
+          <span>Paging</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-2" value="1" class="quiz-radio">
+          <span>Internal fragmentation</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-2" value="2" class="quiz-radio">
+          <span>External fragmentation</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-3-2" value="3" class="quiz-radio">
+          <span>Coalescing</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The block is allocated and unusable space remains inside it. That is internal fragmentation; external fragmentation is free space that cannot satisfy a request because it is split up.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -291,6 +291,21 @@ void vApplicationStackOverflowHook(TaskHandle_t t, char *name) {
 </ul></div>
       </section>
 
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: from watermark to stack size</h2>
+        </div>
+        <div class="lesson-prose"><p>A task is created with a 200-word stack (800 bytes on Cortex-M). After a run through its deepest call chain, including the error paths, <code>uxTaskGetStackHighWaterMark()</code> returns <strong>40 words</strong>.</p>
+<ol>
+  <li>Peak used = created size − high-water mark = 200 − 40 = <strong>160 words</strong> (640 bytes).</li>
+  <li>Apply a safety factor of 1.5 for untested paths and future changes: 160 × 1.5 = <strong>240 words</strong> (960 bytes).</li>
+  <li>Round up to the next convenient size, say 256 words (1,024 bytes), rebuild, and run the same worst-case scenario again.</li>
+  <li>Confirm the new watermark is comfortably above zero - a few words of headroom is not "comfortable", it is a bug waiting for a deeper call.</li>
+</ol>
+<p>Two cautions. The measurement is a <em>lower bound</em>: paths you never executed may use more. And if the watermark reads zero or the overflow hook fires, the stack already overflowed during the test, so that run cannot be used as the measurement - enlarge the stack and repeat.</p></div>
+      </section>
+
 <aside class="flex flex-col gap-gutter-md rounded-md border border-light-primary bg-light-surface-container-low p-gutter-lg sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-start gap-gutter-sm">
       <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">science</span>
@@ -305,7 +320,7 @@ void vApplicationStackOverflowHook(TaskHandle_t t, char *name) {
 
 <section class="flex flex-col gap-gutter-md">
         <div class="flex items-baseline gap-gutter-sm">
-          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">07</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">Key takeaways</h2>
         </div>
         <div class="lesson-prose"><ul>
@@ -315,26 +330,89 @@ void vApplicationStackOverflowHook(TaskHandle_t t, char *name) {
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. uxTaskGetStackHighWaterMark returns:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The minimum free stack ever, in words (answer B) - words, not bytes!</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-0" value="0" class="quiz-radio">
+          <span>The minimum free stack ever, in words.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-0" value="1" class="quiz-radio">
+          <span>The current free stack, in bytes.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-0" value="2" class="quiz-radio">
+          <span>The maximum stack used, in bytes.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-0" value="3" class="quiz-radio">
+          <span>The total stack size, in words.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">uxTaskGetStackHighWaterMark reports the smallest amount of free stack observed, measured in words on most ports. A small value means the stack nearly overflowed.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Method 2 overflow checking can catch overflows earlier than method 1 because:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Corruption of the end-of-stack fill pattern happens before SP crosses the limit (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-1" value="0" class="quiz-radio">
+          <span>It disables interrupts during the check.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-1" value="1" class="quiz-radio">
+          <span>It uses the MPU to trap the write.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-1" value="2" class="quiz-radio">
+          <span>The end-of-stack fill pattern is corrupted before SP crosses the limit.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-1" value="3" class="quiz-radio">
+          <span>It reads the SP register more often.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Method 2 checks a canary pattern at the stack end. A write below the current stack pointer can hit the canary before the stack limit check trips, giving earlier warning.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. A stack overflow's typical symptom is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Corruption of adjacent memory, failing later somewhere unrelated (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-2" value="0" class="quiz-radio">
+          <span>Corruption of adjacent memory, failing later somewhere unrelated.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-2" value="1" class="quiz-radio">
+          <span>An immediate reset with a clear stack-overflow code.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-2" value="2" class="quiz-radio">
+          <span>The task automatically restarts.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-6-4-2" value="3" class="quiz-radio">
+          <span>The scheduler lowers the task's priority.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A stack overflow writes past the task's stack into neighbouring memory. The visible failure often appears much later in another task or data structure.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -110,15 +110,15 @@ STR  r0, [counter]    ; 3. store back to memory`
           items: [
             {
               q: 'Why can <code>counter++</code> lose updates between two tasks?',
-              a: 'It compiles to multiple instructions (load, add, store) and a context switch can occur between them - so one task overwrites the other’s result (answer B).'
+              a: 'It compiles to multiple instructions (load, add, store) and a context switch can occur between them - so one task overwrites the other’s result.'
             },
             {
               q: 'Which property must a critical section guarantee?',
-              a: 'Mutual exclusion: only one task executes it at a time (answer C).'
+              a: 'Mutual exclusion: only one task executes it at a time.'
             },
             {
               q: 'A race condition appears once per week in the field but never in testing. The most likely explanation is:',
-              a: 'The triggering interleaving is rare and timing-dependent (answer B) - exactly why concurrency bugs escape testing.'
+              a: 'The triggering interleaving is rare and timing-dependent - exactly why concurrency bugs escape testing.'
             }
           ]
         }
@@ -226,15 +226,15 @@ void vPrintTask(void *pv) {
           items: [
             {
               q: 'A task takes a mutex, then hits <code>return</code> before giving it back. What happens?',
-              a: 'All future takers block forever (answer B) - there is no garbage collection for locks. One of the most common real-world deadlock causes.'
+              a: 'All future takers block forever - there is no garbage collection for locks. One of the most common real-world deadlock causes.'
             },
             {
               q: "Why can't a mutex be used inside an ISR?",
-              a: 'Ownership and priority inheritance only make sense for schedulable tasks (answer B).'
+              a: 'Ownership and priority inheritance only make sense for schedulable tasks.'
             },
             {
               q: 'When several tasks block on the same mutex, which gets it first when released?',
-              a: 'The highest-priority waiter (answer C); ties break by arrival order.'
+              a: 'The highest-priority waiter; ties break by arrival order.'
             }
           ]
         }
@@ -341,15 +341,15 @@ void vProcessingTask(void *pv) {      // consumer
           items: [
             {
               q: 'The main difference between a mutex and a binary semaphore is:',
-              a: 'Mutexes have ownership and priority inheritance; semaphores do not (answer B).'
+              a: 'Mutexes have ownership and priority inheritance; semaphores do not.'
             },
             {
               q: 'Why is a binary semaphore created "empty"?',
-              a: 'So the first Take blocks until the first event is signaled (answer B) - an empty semaphore means "nothing has happened yet".'
+              a: 'So the first Take blocks until the first event is signaled - an empty semaphore means "nothing has happened yet".'
             },
             {
               q: 'In the ISR pattern, why does the ISR not process the data itself?',
-              a: 'ISRs should be minimal; heavy work belongs in a task (answer B) - long ISRs increase latency for every other interrupt.'
+              a: 'ISRs should be minimal; heavy work belongs in a task - long ISRs increase latency for every other interrupt.'
             }
           ]
         }
@@ -464,15 +464,15 @@ void vMeterTask(void *pv) {
           items: [
             {
               q: 'For a pool of 5 identical buffers, the counting semaphore should be created with:',
-              a: 'max 5, initial 5 (answer B) - all five buffers start available.'
+              a: 'max 5, initial 5 - all five buffers start available.'
             },
             {
               q: 'An ISR gives a counting semaphore that is already at max count. The result:',
-              a: 'The give fails and the event is lost (answer B) - size for worst-case burst or handle the loss explicitly.'
+              a: 'The give fails and the event is lost - size for worst-case burst or handle the loss explicitly.'
             },
             {
               q: 'Which use case does NOT fit a counting semaphore?',
-              a: 'Protecting a shared struct from concurrent access (answer C) - that is mutual exclusion; use a mutex.'
+              a: 'Protecting a shared struct from concurrent access - that is mutual exclusion; use a mutex.'
             }
           ]
         }
@@ -565,15 +565,15 @@ void vMeterTask(void *pv) {
           items: [
             {
               q: 'In the classic scenario, which task is the true cause of H’s delay?',
-              a: 'M, for preempting L while L holds what H needs (answer B) - L’s hold time is bounded; M’s interference is what makes H’s wait unbounded.'
+              a: 'M, for preempting L while L holds what H needs - L’s hold time is bounded; M’s interference is what makes H’s wait unbounded.'
             },
             {
               q: 'Why is the inversion "unbounded"?',
-              a: 'H’s delay depends on arbitrary medium-priority execution time, not on the critical section length (answer B).'
+              a: 'H’s delay depends on arbitrary medium-priority execution time, not on the critical section length.'
             },
             {
               q: 'The Mars Pathfinder fix was:',
-              a: 'Enabling priority inheritance on the bus mutex via a remote patch (answer C).'
+              a: 'Enabling priority inheritance on the bus mutex via a remote patch.'
             }
           ]
         }
@@ -663,15 +663,15 @@ void vMeterTask(void *pv) {
           items: [
             {
               q: 'With inheritance, while L holds a mutex that H is blocked on, L runs at:',
-              a: 'H’s priority (answer B).'
+              a: 'H’s priority.'
             },
             {
               q: 'Which protocol also prevents deadlock?',
-              a: 'Priority ceiling (answer B).'
+              a: 'Priority ceiling.'
             },
             {
               q: "FreeRTOS's inheritance limitation is:",
-              a: 'It does not propagate through chains of multiple mutexes (answer B) - hence: avoid nested locks.'
+              a: 'It does not propagate through chains of multiple mutexes - hence: avoid nested locks.'
             }
           ]
         }
@@ -778,15 +778,15 @@ xSemaphoreTake(xMutex2, ∞);`
           items: [
             {
               q: 'Which condition does global lock ordering eliminate?',
-              a: 'Circular wait (answer C) - ordered acquisition makes cycles impossible.'
+              a: 'Circular wait - ordered acquisition makes cycles impossible.'
             },
             {
               q: "Why can't the scheduler resolve a deadlock?",
-              a: 'Deadlocked tasks are Blocked, not Ready - there is nothing schedulable to fix (answer B).'
+              a: 'Deadlocked tasks are Blocked, not Ready - there is nothing schedulable to fix.'
             },
             {
               q: 'A mutex take with a finite timeout helps by:',
-              a: 'Letting the task detect the stall, release what it holds and retry (answer B) - it breaks hold-and-wait dynamically.'
+              a: 'Letting the task detect the stall, release what it holds and retry - it breaks hold-and-wait dynamically.'
             }
           ]
         }
@@ -865,15 +865,15 @@ xSemaphoreGiveRecursive(xLogMutex);      // count: 0 - NOW released`
           items: [
             {
               q: 'A recursive mutex taken 3 times is fully released after:',
-              a: '3 gives (answer C).'
+              a: '3 gives.'
             },
             {
               q: 'Recursive mutexes exist primarily to handle:',
-              a: 'A task re-entering code that takes a mutex it already owns (answer B).'
+              a: 'A task re-entering code that takes a mutex it already owns.'
             },
             {
               q: 'A codebase using recursive mutexes on every lock likely indicates:',
-              a: 'Unclear lock ownership / locking boundaries (answer B).'
+              a: 'Unclear lock ownership / locking boundaries.'
             }
           ]
         }

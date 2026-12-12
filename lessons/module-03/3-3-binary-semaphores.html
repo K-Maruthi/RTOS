@@ -333,26 +333,89 @@ void vProcessingTask(void *pv) {      // consumer
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. The main difference between a mutex and a binary semaphore is:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Mutexes have ownership and priority inheritance; semaphores do not (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-0" value="0" class="quiz-radio">
+          <span>Mutexes have ownership and priority inheritance; semaphores do not.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-0" value="1" class="quiz-radio">
+          <span>Mutexes can be given from an ISR; semaphores cannot.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-0" value="2" class="quiz-radio">
+          <span>Binary semaphores can count to 255; mutexes cannot.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-0" value="3" class="quiz-radio">
+          <span>There is no practical difference.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Ownership is the key difference. A mutex knows which task holds it, so it can lend priority to that owner. A binary semaphore is just a signal.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="2">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Why is a binary semaphore created "empty"?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">So the first Take blocks until the first event is signaled (answer B) - an empty semaphore means "nothing has happened yet".</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-1" value="0" class="quiz-radio">
+          <span>Because FreeRTOS requires all semaphores to start empty.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-1" value="1" class="quiz-radio">
+          <span>To reserve the semaphore for the idle task.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-1" value="2" class="quiz-radio">
+          <span>So the first take blocks until the first event is signalled.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-1" value="3" class="quiz-radio">
+          <span>So the first give fails.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An empty semaphore means "nothing has happened yet". The consumer blocks on the first take and wakes only after an ISR or producer gives the semaphore.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="0">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. In the ISR pattern, why does the ISR not process the data itself?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">ISRs should be minimal; heavy work belongs in a task (answer B) - long ISRs increase latency for every other interrupt.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-2" value="0" class="quiz-radio">
+          <span>Heavy work is deferred to a task so the ISR stays short.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-2" value="1" class="quiz-radio">
+          <span>ISRs cannot read peripheral registers.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-2" value="2" class="quiz-radio">
+          <span>The task has higher priority than the ISR.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-3-3-2" value="3" class="quiz-radio">
+          <span>Data is automatically copied by the kernel.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">ISRs should be short and non-blocking. Signalling a task moves parsing, logging or protocol work out of the interrupt path, reducing latency for everyone else.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -286,6 +286,24 @@ module.exports = {
 </div>`
         },
         {
+          type: 'prose',
+          title: 'Worked example: walk the ready list',
+          html: `<p>Take four tasks and one interrupt:</p>
+<ul>
+  <li>Motor, FreeRTOS priority 4, ready.</li>
+  <li>Comms, priority 3, ready.</li>
+  <li>Sensor, priority 2, blocked on a queue.</li>
+  <li>Log, priority 1, ready.</li>
+</ul>
+<ol>
+  <li>The ready bitmap contains priorities 4, 3 and 1. The highest set bit selects Motor, so Motor runs.</li>
+  <li>Motor blocks on a semaphore. The ready bitmap now has bits 3 and 1; Comms runs.</li>
+  <li>Comms blocks waiting for a message. Only priority 1 remains, so Log runs.</li>
+  <li>A UART interrupt at NVIC priority 2 becomes pending. Because 2 is numerically lower than the current interrupt threshold, it preempts task code. Its handler runs, then returns to Log.</li>
+</ol>
+<p>The two numbering schemes are doing different jobs: FreeRTOS task priority 4 is above priority 3, while NVIC priority 2 is more urgent than NVIC priority 6. Keep the domains separate in your head.</p>`
+        },
+        {
           type: 'lab',
           tag: 'Ready List Explorer',
           title: 'Mutate the bitmap live',

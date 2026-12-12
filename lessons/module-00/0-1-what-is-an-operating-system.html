@@ -294,9 +294,23 @@
 <section class="flex flex-col gap-gutter-md">
         <div class="flex items-baseline gap-gutter-sm">
           <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: one slow pass</h2>
+        </div>
+        <div class="lesson-prose"><p>Suppose the loop runs <code>service_display()</code> (40 ms), then <code>read_sensors()</code> (5 ms), then <code>poll_buttons()</code> (2 ms). A button press that lands just after the poll waits for the rest of the pass:</p>
+<ol>
+  <li>Display refresh: 40 ms, running total 40 ms.</li>
+  <li>Sensor read: 5 ms, running total 45 ms.</li>
+  <li>Button poll: 2 ms, running total 47 ms.</li>
+</ol>
+<p>The press is not noticed until the next poll, so the worst-case button latency is about <strong>45 ms</strong> - not because the button code is slow, but because it shares a timeline with the display. An RTOS cannot make the display faster; it lets the button task preempt the display when responsiveness matters.</p></div>
+      </section>
+
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">What a kernel gives you</h2>
         </div>
-        <div class="lesson-prose"><p>An RTOS kernel provides six services. Memorize them now - the rest of the course is a deep dive into each one.</p></div>
+        <div class="lesson-prose"><p>An RTOS kernel provides six services. We will meet them repeatedly; each later module takes one of them deeper rather than asking you to memorize the list up front.</p></div>
       </section>
 
 <figure class="flex flex-col gap-gutter-sm">
@@ -313,16 +327,16 @@
 
 <section class="flex flex-col gap-gutter-md">
         <div class="flex items-baseline gap-gutter-sm">
-          <span class="font-mono text-label-sm text-light-primary tabular-nums">05</span>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">What an OS costs</h2>
         </div>
-        <div class="lesson-prose"><p>The FreeRTOS kernel costs roughly <strong>6–12 KB of flash</strong>, a few hundred bytes of RAM plus a stack per task, and around <strong>1–2% of the CPU</strong> for the tick interrupt.</p>
+        <div class="lesson-prose"><p>As a rough starting point, an ARM Cortex-M build of FreeRTOS with a typical feature set uses on the order of <strong>6-12 KB of flash</strong>, a few hundred bytes of kernel RAM plus a stack per task, and roughly <strong>1-2% of the CPU</strong> for a 1 kHz tick. Treat these as planning estimates, not guarantees: the real numbers depend on the port, compiler and optimisation level, enabled features, heap scheme, tick rate, clock speed and how much time the application spends in critical sections.</p>
 <p>That is a real price on a 32 KB MCU - and it is never magic. The kernel earns its keep by making concurrency explicit and timing analyzable.</p></div>
       </section>
 
 <section class="flex flex-col gap-gutter-md">
         <div class="flex items-baseline gap-gutter-sm">
-          <span class="font-mono text-label-sm text-light-primary tabular-nums">06</span>
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">07</span>
           <h2 class="font-headline text-headline-md text-light-on-surface">Decision heuristic</h2>
         </div>
         <div class="lesson-prose"><p>There is no universal answer, but there is a useful first pass:</p></div>
@@ -351,21 +365,63 @@
 </div>
   </figure>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. A superloop's display refresh takes 40 ms. What happens to button response?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Buttons feel laggy: everything shares one timeline, so a 40 ms display pass delays the button poll by up to 40 ms. There is no priority that lets the button jump the queue.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-0" value="0" class="quiz-radio">
+          <span>The display refresh is skipped while the button is pressed.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-0" value="1" class="quiz-radio">
+          <span>The button poll is delayed by up to 40 ms because the loop shares one timeline.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-0" value="2" class="quiz-radio">
+          <span>The button is handled immediately by a hardware interrupt, so response is unchanged.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-0" value="3" class="quiz-radio">
+          <span>The button poll runs twice as often to catch up.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A superloop has one execution timeline. A 40 ms display pass delays every later step, including the button poll, by up to 40 ms; nothing can preempt it based on urgency.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. Which is NOT a kernel service: scheduling / IPC / filesystem / timing?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Filesystem. It is middleware layered on top of the kernel, not one of the six core kernel services.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-1" value="0" class="quiz-radio">
+          <span>Scheduling</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-1" value="1" class="quiz-radio">
+          <span>Inter-task communication</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-1" value="2" class="quiz-radio">
+          <span>Timing services</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-0-1-1" value="3" class="quiz-radio">
+          <span>Filesystem</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The six kernel services are task management, scheduling, timing, IPC, synchronization and interrupt management. A filesystem is optional middleware built on top of those services.</p>
+        </div>
       </div>
     </div>
   </section>

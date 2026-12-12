@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildHeader, buildFooter } = require('./assemble');
+const QUIZ_CHOICES = require('../content/quiz-choices');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
@@ -138,23 +139,62 @@ function renderLab(block) {
   </aside>`;
 }
 
-function renderQuiz(block) {
-  return `<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+/** Stable per-item rotation keeps the correct option from always appearing first. */
+function choiceRotation(lessonId, itemIndex, count) {
+  const seed = lessonId.split('').reduce((sum, char) => sum + char.charCodeAt(0), itemIndex);
+  return (seed + itemIndex) % count;
+}
+
+function renderQuiz(block, lesson) {
+  const bank = QUIZ_CHOICES[lesson.id];
+  if (!Array.isArray(bank) || bank.length !== block.items.length) {
+    throw new Error(
+      `Quiz choices for ${lesson.id} must match its ${block.items.length} questions (found ${bank ? bank.length : 0}).`
+    );
+  }
+
+  const items = block.items.map((item, i) => {
+    const entry = bank[i];
+    if (!Array.isArray(entry.choices) || entry.choices.length < 2) {
+      throw new Error(`Quiz ${lesson.id} question ${i + 1} needs at least two choices.`);
+    }
+
+    const shift = choiceRotation(lesson.id, i, entry.choices.length);
+    const choices = entry.choices.slice(shift).concat(entry.choices.slice(0, shift));
+    const correct = (entry.choices.length - shift) % entry.choices.length;
+    const group = `quiz-${lesson.id.replace(/\./g, '-')}-${i}`;
+    const explanation = entry.why || item.a;
+
+    const options = choices.map((choice, choiceIndex) => `<label class="quiz-choice">
+          <input type="radio" name="${group}" value="${choiceIndex}" class="quiz-radio">
+          <span>${escapeHtml(choice)}</span>
+        </label>`).join('\n        ');
+
+    return `<div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="${correct}">
+        <p class="font-body text-body-md font-bold text-light-on-surface">${i + 1}. ${item.q}</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question ${i + 1}</legend>
+        ${options}
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">${explanation}</p>
+        </div>
+      </div>`;
+  }).join('\n      ');
+
+  return `<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="${block.items.length}">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">${block.items.length} question${block.items.length === 1 ? '' : 's'}</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">${block.items.length} question${block.items.length === 1 ? '' : 's'} · <span data-quiz-progress>0 / ${block.items.length} correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      ${block.items.map((item, i) => `<div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
-        <p class="font-body text-body-md font-bold text-light-on-surface">${i + 1}. ${item.q}</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">${item.a}</p>
-      </div>`).join('\n      ')}
+      ${items}
     </div>
   </section>`;
 }
 
-function renderBlock(block, sectionNumber) {
+function renderBlock(block, sectionNumber, lesson) {
   switch (block.type) {
     case 'prose':
       return `<section class="flex flex-col gap-gutter-md">
@@ -177,7 +217,7 @@ function renderBlock(block, sectionNumber) {
     case 'callout':
       return renderCallout(block);
     case 'quiz':
-      return renderQuiz(block);
+      return renderQuiz(block, lesson);
     default:
       throw new Error(`Unknown block type: ${block.type}`);
   }
@@ -240,7 +280,7 @@ function renderLesson(module, lesson, index) {
   const blocks = lesson.blocks
     .map((block) => {
       if (block.type === 'prose') sectionNumber += 1;
-      return renderBlock(block, sectionNumber);
+      return renderBlock(block, sectionNumber, lesson);
     })
     .join('\n\n');
 

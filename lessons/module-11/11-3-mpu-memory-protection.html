@@ -345,26 +345,89 @@ xTaskCreateRestricted(&amp;xSensorTaskDef, NULL);</code></pre>
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. An MPU region of 8 KB must:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Start at an 8 KB-aligned address (answer B) - base alignment equals region size.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-0" value="0" class="quiz-radio">
+          <span>Start at the top of RAM.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-0" value="1" class="quiz-radio">
+          <span>Start at an 8 KB-aligned address.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-0" value="2" class="quiz-radio">
+          <span>Start at any 4-byte-aligned address.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-0" value="3" class="quiz-radio">
+          <span>Start at a 1 KB-aligned address.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">MPU region alignment equals the region size. An 8 KB region must start on an 8 KB boundary, or the hardware cannot represent it.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. A restricted task calling xQueueSend works via:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">An SVC trap that escalates privilege for the kernel call, then drops it (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-1" value="0" class="quiz-radio">
+          <span>The task directly writes the queue's memory.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-1" value="1" class="quiz-radio">
+          <span>The MPU temporarily disables protection.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-1" value="2" class="quiz-radio">
+          <span>The call is silently ignored.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-1" value="3" class="quiz-radio">
+          <span>An SVC trap escalates privilege for the kernel call, then drops it.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An unprivileged task cannot touch kernel data. The SVC exception switches to privileged mode, the kernel performs the operation, and execution returns to unprivileged mode.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. Compared to an MMU, the MPU lacks:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Virtual address translation and demand paging (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-2" value="0" class="quiz-radio">
+          <span>Privilege levels.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-2" value="1" class="quiz-radio">
+          <span>Virtual address translation and demand paging.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-2" value="2" class="quiz-radio">
+          <span>Read-only regions.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-11-3-2" value="3" class="quiz-radio">
+          <span>Execute-never regions.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">An MPU checks physical addresses against region attributes. It has no page tables, TLB or translation mechanism, so it cannot remap virtual addresses or page memory on demand.</p>
+        </div>
       </div>
     </div>
   </section>

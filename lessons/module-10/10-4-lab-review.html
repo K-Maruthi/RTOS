@@ -259,26 +259,89 @@
     </div>
   </figure>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. QA’s "display freezes under comms load" most precisely matches bug #:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Bug 1 - binary semaphore + no inheritance + medium-priority comms = inversion (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-0" value="0" class="quiz-radio">
+          <span>Bug 4: a queue overflow.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-0" value="1" class="quiz-radio">
+          <span>Bug 1: binary semaphore + no inheritance + medium-priority comms = inversion.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-0" value="2" class="quiz-radio">
+          <span>Bug 2: a slow ADC.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-0" value="3" class="quiz-radio">
+          <span>Bug 3: stack overflow.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The display freezes under comms load because a medium-priority communications task preempts the low-priority holder of the display lock. That is priority inversion.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. "Crashed once overnight" is the classic signature of:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Bug 3 - stack overflow on a rare path (6.4), possibly compounded by bug 4’s corruption (answer B). Rare path + hours of uptime = the 6.x signature.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-1" value="0" class="quiz-radio">
+          <span>Bug 1: priority inversion.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-1" value="1" class="quiz-radio">
+          <span>Bug 2: a missing mutex.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-1" value="2" class="quiz-radio">
+          <span>Bug 5: a blocking timer callback.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-1" value="3" class="quiz-radio">
+          <span>Bug 3: stack overflow on a rare path, possibly compounded by corruption.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A crash after hours of uptime on a rare path matches stack overflow or memory corruption. The corruption can surface far from the original overflow.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. The correct fix for bug 5:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Zero block time in the callback, or notify a task to do the work (answer B) - daemon callbacks never block (7.2).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-2" value="0" class="quiz-radio">
+          <span>Call vTaskDelay inside the callback.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-2" value="1" class="quiz-radio">
+          <span>Zero block time in the callback, or notify a task to do the work.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-2" value="2" class="quiz-radio">
+          <span>Raise the daemon task's priority above all tasks.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-10-4-2" value="3" class="quiz-radio">
+          <span>Use a recursive mutex in the callback.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Timer callbacks share the daemon task and must never block. Use a zero timeout or signal a worker task so the daemon can continue servicing other timers.</p>
+        </div>
       </div>
     </div>
   </section>

@@ -124,15 +124,15 @@ module.exports = {
           items: [
             {
               q: 'FreeRTOS is typically delivered as:',
-              a: 'Source compiled into your application, configured via FreeRTOSConfig.h (answer B).'
+              a: 'Source compiled into your application, configured via FreeRTOSConfig.h.'
             },
             {
               q: 'The largest RAM consumers in a typical system are:',
-              a: 'Task stacks (answer B) - budget them first.'
+              a: 'Task stacks - budget them first.'
             },
             {
               q: 'Leaving configMAX_PRIORITIES at a large unused value:',
-              a: 'Wastes RAM and can slow priority-critical kernel paths (answer B).'
+              a: 'Wastes RAM and can slow priority-critical kernel paths.'
             }
           ]
         }
@@ -263,15 +263,15 @@ void main(void)
           items: [
             {
               q: 'Devicetree exists to:',
-              a: 'Describe hardware separately from application code (answer B).'
+              a: 'Describe hardware separately from application code.'
             },
             {
               q: 'In Zephyr, the most urgent thread priority is:',
-              a: 'The lowest number - and negative values are cooperative (answer C).'
+              a: 'The lowest number - and negative values are cooperative.'
             },
             {
               q: 'The Zephyr closest equivalent of a FreeRTOS queue of structs:',
-              a: 'k_msgq (answer B) - it copies fixed-size items by value.'
+              a: 'k_msgq - it copies fixed-size items by value.'
             }
           ]
         }
@@ -374,15 +374,15 @@ void main(void)
           items: [
             {
               q: 'QNX survives driver crashes better than monolithic kernels because:',
-              a: 'Drivers run as user-space processes isolated by the microkernel (answer B).'
+              a: 'Drivers run as user-space processes isolated by the microkernel.'
             },
             {
               q: 'ISO 26262 applies to:',
-              a: 'Automotive functional safety (answer B).'
+              a: 'Automotive functional safety.'
             },
             {
               q: 'Buying a "pre-certified" kernel means you get:',
-              a: 'The kernel’s evidence pack - your system still needs its own certification (answer B).'
+              a: 'The kernel’s evidence pack - your system still needs its own certification.'
             }
           ]
         }
@@ -481,15 +481,15 @@ void main(void)
           items: [
             {
               q: 'A new task’s stack is initialized to look like:',
-              a: 'A task that was preempted mid-execution, so the context restore starts it (answer B).'
+              a: 'A task that was preempted mid-execution, so the context restore starts it.'
             },
             {
               q: 'PendSV is used for context switches because:',
-              a: 'As the lowest-priority exception, the switch happens only after all ISRs drain (answer B).'
+              a: 'As the lowest-priority exception, the switch happens only after all ISRs drain.'
             },
             {
               q: 'The correct source for configPRIO_BITS is:',
-              a: 'The MCU datasheet’s NVIC priority-width specification (answer B) - wrong values are the classic bring-up killer.'
+              a: 'The MCU datasheet’s NVIC priority-width specification - wrong values are the classic bring-up killer.'
             }
           ]
         }
@@ -568,15 +568,15 @@ void main(void)
           items: [
             {
               q: 'The strongest reason to choose a commercial certified kernel:',
-              a: 'The certification evidence pack and support liability chain (answer B).'
+              a: 'The certification evidence pack and support liability chain.'
             },
             {
               q: 'For a 32 KB RAM sensor node with no certification needs, the matrix favors:',
-              a: 'FreeRTOS or ThreadX (answer C).'
+              a: 'FreeRTOS or ThreadX.'
             },
             {
               q: '"Total cost of an RTOS" properly includes:',
-              a: 'License + driver integration + certification evidence + maintenance (answer B).'
+              a: 'License + driver integration + certification evidence + maintenance.'
             }
           ]
         }

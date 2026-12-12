@@ -256,6 +256,27 @@
 </div>
   </figure>
 
+<section class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-label-sm text-light-primary tabular-nums">04</span>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Worked example: walk the ready list</h2>
+        </div>
+        <div class="lesson-prose"><p>Take four tasks and one interrupt:</p>
+<ul>
+  <li>Motor, FreeRTOS priority 4, ready.</li>
+  <li>Comms, priority 3, ready.</li>
+  <li>Sensor, priority 2, blocked on a queue.</li>
+  <li>Log, priority 1, ready.</li>
+</ul>
+<ol>
+  <li>The ready bitmap contains priorities 4, 3 and 1. The highest set bit selects Motor, so Motor runs.</li>
+  <li>Motor blocks on a semaphore. The ready bitmap now has bits 3 and 1; Comms runs.</li>
+  <li>Comms blocks waiting for a message. Only priority 1 remains, so Log runs.</li>
+  <li>A UART interrupt at NVIC priority 2 becomes pending. Because 2 is numerically lower than the current interrupt threshold, it preempts task code. Its handler runs, then returns to Log.</li>
+</ol>
+<p>The two numbering schemes are doing different jobs: FreeRTOS task priority 4 is above priority 3, while NVIC priority 2 is more urgent than NVIC priority 6. Keep the domains separate in your head.</p></div>
+      </section>
+
 <aside class="flex flex-col gap-gutter-md rounded-md border border-light-primary bg-light-surface-container-low p-gutter-lg sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-start gap-gutter-sm">
       <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">science</span>
@@ -268,21 +289,63 @@
     <a href="../../scheduling.html#ready-list" class="inline-flex shrink-0 items-center gap-gutter-xs rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary-container">Open the lab <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span></a>
   </aside>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="2">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">2 questions · <span data-quiz-progress>0 / 2 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. Tasks: A(pri 2, ready), B(pri 5, blocked), C(pri 5, ready). Who runs?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">C - B is blocked, so C is the highest-priority ready task.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-0" value="0" class="quiz-radio">
+          <span>The idle task</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-0" value="1" class="quiz-radio">
+          <span>C</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-0" value="2" class="quiz-radio">
+          <span>A</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-0" value="3" class="quiz-radio">
+          <span>B</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">B is blocked, so it cannot run. C and A are ready, and C has the higher task priority (5 versus 2).</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. NVIC priority 2 vs priority 6 interrupt - which preempts?</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">Priority 2 - lower number is more urgent in the NVIC, opposite to task priorities.</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-1" value="0" class="quiz-radio">
+          <span>Priority 6, because a higher numeric value is more urgent.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-1" value="1" class="quiz-radio">
+          <span>Neither; they cannot preempt each other.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-1" value="2" class="quiz-radio">
+          <span>The interrupt that arrived first.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-1-4-1" value="3" class="quiz-radio">
+          <span>Priority 2, because a lower numeric value is more urgent.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">NVIC priority numbers run opposite to the intuition of "higher priority": a smaller number is more urgent. Task priorities in FreeRTOS use the opposite convention.</p>
+        </div>
       </div>
     </div>
   </section>

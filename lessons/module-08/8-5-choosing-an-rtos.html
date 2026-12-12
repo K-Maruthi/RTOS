@@ -274,26 +274,89 @@
 </ul></div>
       </section>
 
-<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm">
+<section class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm" data-quiz-section data-quiz-total="3">
     <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
       <h2 class="font-headline text-headline-md text-light-on-surface">Check your understanding</h2>
-      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions</span>
+      <span class="font-mono text-label-sm text-light-on-surface-variant tabular-nums">3 questions · <span data-quiz-progress>0 / 3 correct</span></span>
     </header>
     <div class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">1. The strongest reason to choose a commercial certified kernel:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">The certification evidence pack and support liability chain (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 1</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-0" value="0" class="quiz-radio">
+          <span>The fastest benchmark score.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-0" value="1" class="quiz-radio">
+          <span>The certification evidence pack and support liability chain.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-0" value="2" class="quiz-radio">
+          <span>The lowest purchase price.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-0" value="3" class="quiz-radio">
+          <span>The largest feature list.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">Commercial kernels sell qualification evidence and a support relationship. If certification is a requirement, that evidence can be worth more than the license cost.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="3">
         <p class="font-body text-body-md font-bold text-light-on-surface">2. For a 32 KB RAM sensor node with no certification needs, the matrix favors:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">FreeRTOS or ThreadX (answer C).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 2</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-1" value="0" class="quiz-radio">
+          <span>AUTOSAR OS with RTA-OS</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-1" value="1" class="quiz-radio">
+          <span>QNX Neutrino</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-1" value="2" class="quiz-radio">
+          <span>A certified avionics kernel</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-1" value="3" class="quiz-radio">
+          <span>FreeRTOS or ThreadX</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">A small sensor node without certification needs a compact kernel with a familiar toolchain and low overhead. Fully certified automotive or avionics kernels add cost and complexity it does not need.</p>
+        </div>
       </div>
-      <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0">
+      <div class="quiz-item flex flex-col gap-gutter-sm border-t border-light-outline-variant pt-gutter-md first:border-t-0 first:pt-0" data-quiz-item data-correct="1">
         <p class="font-body text-body-md font-bold text-light-on-surface">3. "Total cost of an RTOS" properly includes:</p>
-        <button type="button" class="quiz-reveal self-start font-mono text-label-sm text-light-primary hover:underline" aria-expanded="false">Show answer</button>
-        <p class="quiz-answer hidden font-body text-body-md text-light-on-surface-variant">License + driver integration + certification evidence + maintenance (answer B).</p>
+        <fieldset class="flex flex-col gap-gutter-xs">
+          <legend class="sr-only">Choose one answer for question 3</legend>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-2" value="0" class="quiz-radio">
+          <span>Developer salaries only.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-2" value="1" class="quiz-radio">
+          <span>License + driver integration + certification evidence + maintenance.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-2" value="2" class="quiz-radio">
+          <span>License fee only.</span>
+        </label>
+        <label class="quiz-choice">
+          <input type="radio" name="quiz-8-5-2" value="3" class="quiz-radio">
+          <span>Hardware cost only.</span>
+        </label>
+        </fieldset>
+        <div class="quiz-feedback hidden rounded-sm border border-light-outline-variant bg-light-surface-container-low p-gutter-sm" data-quiz-feedback role="status" aria-live="polite">
+          <p class="font-mono text-label-sm font-bold" data-quiz-verdict></p>
+          <p class="mt-gutter-xs font-body text-body-md text-light-on-surface-variant">The purchase price is only the start. Porting, driver work, qualification evidence, training and long-term support usually dominate total cost.</p>
+        </div>
       </div>
     </div>
   </section>
